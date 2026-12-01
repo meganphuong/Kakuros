@@ -104,7 +104,7 @@
     }
 
     /* =========================================================================
-       3. TOP HEADER & COLLAPSIBLE OPTIONS DRAWER
+       3. TOP HEADER & CONTROLS BAR
        ========================================================================= */
     #main-header {
       flex: 0 0 auto;
@@ -114,7 +114,7 @@
       z-index: 30;
     }
 
-    body.landscape-mode #main-header {
+    body.mode-mobile.landscape-mode #main-header {
       display: none;
     }
 
@@ -158,7 +158,7 @@
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-color);
       border-radius: 999px;
-      padding: 4px 8px;
+      padding: 4px 9px;
       font-size: 11.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -179,10 +179,25 @@
       font-weight: 700;
       cursor: pointer;
       min-height: 30px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
     }
 
     .icon-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
+    }
+
+    .device-pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--accent);
+      color: var(--accent);
     }
 
     #controls-drawer {
@@ -218,11 +233,12 @@
       border: 1px solid var(--accent);
       color: #ffffff;
       border-radius: 8px;
-      padding: 5px 11px;
+      padding: 5px 12px;
       font-size: 12px;
       font-weight: 700;
       min-height: 32px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .primary-btn:hover {
@@ -289,7 +305,7 @@
     }
 
     /* =========================================================================
-       4. TAP-TO-TOGGLE SUM COMBINATIONS HELPER BAR
+       4. SUM COMBINATIONS HELPER BAR (MOBILE) & INSPECTOR (DESKTOP)
        ========================================================================= */
     #helper-bar {
       flex: 0 0 auto;
@@ -297,6 +313,10 @@
       border-bottom: 1px solid var(--border-color);
       padding: 6px 10px;
       z-index: 25;
+    }
+
+    body.mode-desktop #helper-bar {
+      display: none;
     }
 
     .helper-header {
@@ -338,7 +358,7 @@
       flex-shrink: 0;
     }
 
-    body.landscape-mode #landscape-hud {
+    body.mode-mobile.landscape-mode #landscape-hud {
       display: flex;
     }
 
@@ -355,7 +375,7 @@
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 5px 7px;
+      padding: 6px 8px;
       min-width: 0;
     }
 
@@ -377,7 +397,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      max-height: 48px;
+      max-height: 52px;
       overflow-y: auto;
     }
 
@@ -385,20 +405,31 @@
       background-color: var(--bg-panel);
       border: 1px solid var(--border-color);
       border-radius: 5px;
-      padding: 1px 5px;
+      padding: 2px 6px;
       font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .combo-chip:hover {
+      border-color: var(--accent);
     }
 
     .combo-chip.dimmed {
-      opacity: 0.28;
+      opacity: 0.32;
       text-decoration: line-through;
     }
 
+    .combo-chip.pinned-chip {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     /* =========================================================================
-       5. ISOLATED BOARD VIEWPORT (PAN & TWO-FINGER PINCH-TO-ZOOM)
+       5. ISOLATED BOARD VIEWPORT (PAN & ZOOM)
        ========================================================================= */
     #board-viewport {
       flex: 1 1 auto;
@@ -542,7 +573,7 @@
     }
 
     /* =========================================================================
-       6. FROZEN INPUT DOCK (PORTRAIT ~1/3 VIEWPORT 3x3 + LANDSCAPE RIGHT SIDEBAR)
+       6. INPUT DOCK (SHARED BASE + MOBILE PORTRAIT 5/16 DOCK)
        ========================================================================= */
     #input-dock {
       flex: 0 0 auto;
@@ -552,8 +583,8 @@
       z-index: 30;
     }
 
-    body:not(.landscape-mode) #input-dock {
-      height: clamp(235px, 33dvh, 320px);
+    body.mode-mobile:not(.landscape-mode) #input-dock {
+      height: clamp(210px, 31.25dvh, 295px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -585,6 +616,10 @@
       white-space: nowrap;
       min-height: 31px;
       flex: 1 1 auto;
+    }
+
+    .dock-btn:hover {
+      border-color: var(--accent);
     }
 
     .dock-btn:active {
@@ -633,6 +668,10 @@
       justify-content: center;
     }
 
+    .num-btn:hover {
+      border-color: var(--accent);
+    }
+
     .num-btn:active {
       transform: scale(0.96);
       background-color: var(--accent);
@@ -661,15 +700,22 @@
       padding: 10px;
     }
 
+    /* Desktop-only sub-sections inside #input-dock (hidden in Mobile Mode) */
+    #desktop-zoom-panel,
+    #desktop-helper-panel,
+    #desktop-shortcuts-panel {
+      display: none;
+    }
+
     /* =========================================================================
-       7. PUZZMO-STYLE CURSOR TRACKPAD & FLOATING PORTRAIT PILL
+       7. MOBILE CURSOR TRACKPAD & FLOATING PORTRAIT PILL
        ========================================================================= */
     #cursor-pad-wrap {
       display: none;
       width: 100%;
     }
 
-    body.landscape-mode #cursor-pad-wrap {
+    body.mode-mobile.landscape-mode #cursor-pad-wrap {
       display: flex;
       order: 3;
       flex: 1 1 auto;
@@ -747,7 +793,10 @@
 
     #cursor-pad.is-active #cursor-puck-dot {
       background-color: #ffffff;
-    /* Portrait Floating Hold-to-Expand Cursor Pill (54x54 -> 164x164, inset for full 4-way thumb travel) */
+      transform: scale(1.25);
+    }
+
+    /* Portrait Floating Hold-to-Expand Cursor Pill (54x54 -> 164x164) */
     #floating-cursor-pill {
       position: fixed;
       right: 64px;
@@ -776,7 +825,8 @@
       background-color: rgba(255, 255, 255, 0.92);
     }
 
-    body.landscape-mode #floating-cursor-pill {
+    body.mode-desktop #floating-cursor-pill,
+    body.mode-mobile.landscape-mode #floating-cursor-pill {
       display: none !important;
     }
 
@@ -847,9 +897,9 @@
     }
 
     /* =========================================================================
-       8. LANDSCAPE RIGHT-HAND SIDEBAR (TOP: OPTIONS, MID: 3x3 NUMPAD, BOT: PAD)
+       8. MOBILE LANDSCAPE SIDEBAR (TOP: OPTIONS, MID: 3x3 NUMPAD, BOT: PAD)
        ========================================================================= */
-    body.landscape-mode #app {
+    body.mode-mobile.landscape-mode #app {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 208px;
       grid-template-rows: auto minmax(0, 1fr);
@@ -858,12 +908,12 @@
         "board  dock";
     }
 
-    body.landscape-mode #helper-bar {
+    body.mode-mobile.landscape-mode #helper-bar {
       grid-area: helper;
       min-width: 0;
     }
 
-    body.landscape-mode #board-viewport {
+    body.mode-mobile.landscape-mode #board-viewport {
       grid-area: board;
       min-width: 0;
       min-height: 0;
@@ -871,7 +921,7 @@
       height: 100%;
     }
 
-    body.landscape-mode #input-dock {
+    body.mode-mobile.landscape-mode #input-dock {
       grid-area: dock;
       width: 208px;
       height: 100dvh;
@@ -885,8 +935,7 @@
       overflow-y: auto;
     }
 
-    /* 1) Top Zone: Additional Options */
-    body.landscape-mode .dock-toolbar {
+    body.mode-mobile.landscape-mode .dock-toolbar {
       order: 1;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -895,12 +944,11 @@
       flex: 0 0 auto;
     }
 
-    body.landscape-mode #btn-input-mode {
+    body.mode-mobile.landscape-mode #btn-input-mode {
       grid-column: 1 / -1;
     }
 
-    /* 2) Middle Zone: 3x3 Number Inputs + Full-Width Erase */
-    body.landscape-mode #numpad-grid {
+    body.mode-mobile.landscape-mode #numpad-grid {
       order: 2;
       margin-top: 0;
       grid-template-columns: repeat(3, 1fr);
@@ -910,36 +958,204 @@
       align-content: start;
     }
 
-    body.landscape-mode #numpad-grid .num-btn {
+    body.mode-mobile.landscape-mode #numpad-grid .num-btn {
       height: 38px;
       min-height: 38px;
       font-size: 1.35rem;
     }
 
-    body.landscape-mode #numpad-grid .erase-btn {
+    body.mode-mobile.landscape-mode #numpad-grid .erase-btn {
       grid-column: 1 / -1;
       height: 32px;
       min-height: 32px;
       font-size: 1.15rem;
     }
 
-    body.landscape-mode #keyboard-hint-bar {
+    body.mode-mobile.landscape-mode #keyboard-hint-bar {
       order: 2;
       margin-top: 0;
       padding: 6px;
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-color);
       border-radius: 8px;
       font-size: 10.5px;
       line-height: 1.35;
       flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     /* =========================================================================
-       9. VICTORY MODAL & TOAST
+       9. DESKTOP WORKSPACE LAYOUT (UPRIGHT MONITOR FRAMING + RIGHT INSPECTOR)
+       ========================================================================= */
+    body.mode-desktop #app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 288px;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas:
+        "header header"
+        "board  dock";
+    }
+
+    body.mode-desktop #main-header {
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+    }
+
+    body.mode-desktop #btn-caret {
+      display: none;
+    }
+
+    body.mode-desktop #controls-drawer {
+      display: flex !important;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+
+    body.mode-desktop .control-select {
+      flex: 0 0 auto;
+      min-width: 155px;
+    }
+
+    body.mode-desktop #board-viewport {
+      grid-area: board;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    body.mode-desktop #input-dock {
+      grid-area: dock;
+      width: 288px;
+      height: 100%;
+      border-top: none;
+      border-left: 1px solid var(--border-color);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    body.mode-desktop #desktop-zoom-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .desktop-panel-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .zoom-controls-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    body.mode-desktop #desktop-helper-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .desktop-combo-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    body.mode-desktop #desktop-helper-panel .combo-col {
+      background-color: var(--bg-panel);
+    }
+
+    body.mode-desktop #desktop-helper-panel .combo-chips {
+      max-height: 76px;
+    }
+
+    body.mode-desktop .dock-toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      overflow-x: visible;
+    }
+
+    body.mode-desktop #btn-input-mode {
+      display: none;
+    }
+
+    body.mode-desktop #numpad-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 40px) 34px;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    body.mode-desktop #numpad-grid .num-btn {
+      height: 40px;
+      min-height: 40px;
+      font-size: 1.25rem;
+    }
+
+    body.mode-desktop #numpad-grid .erase-btn {
+      height: 34px;
+      min-height: 34px;
+      font-size: 1.1rem;
+    }
+
+    body.mode-desktop #keyboard-hint-bar {
+      display: none !important;
+    }
+
+    body.mode-desktop #cursor-pad-wrap {
+      display: none !important;
+    }
+
+    body.mode-desktop #desktop-shortcuts-panel {
+      display: block;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-top: auto;
+    }
+
+    .kbd-tag {
+      display: inline-block;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* =========================================================================
+       10. VICTORY MODAL & TOAST
        ========================================================================= */
     #victory-modal {
       position: fixed;
@@ -965,7 +1181,7 @@
 
     #toast-msg {
       position: fixed;
-      bottom: calc(clamp(235px, 33dvh, 320px) + 16px);
+      bottom: calc(clamp(210px, 31.25dvh, 295px) + 16px);
       left: 50%;
       transform: translateX(-50%);
       background-color: var(--cell-clue);
@@ -979,11 +1195,16 @@
       z-index: 90;
       pointer-events: none;
     }
+
+    body.mode-desktop #toast-msg,
+    body.mode-mobile.landscape-mode #toast-msg {
+      bottom: 20px;
+    }
   </style>
 </head>
-<body>
+<body class="mode-mobile">
   <div id="app">
-    <!-- 1. PORTRAIT HEADER & COLLAPSIBLE OPTIONS DRAWER -->
+    <!-- 1. TOP HEADER & OPTIONS DRAWER -->
     <header id="main-header">
       <div class="header-row">
         <div class="header-left">
@@ -999,6 +1220,9 @@
             <svg id="caret-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
+          </button>
+          <button id="btn-device-mode" class="icon-btn device-pill" type="button" title="Switch between Desktop and Mobile layouts">
+            <span id="device-mode-label">Mobile</span>
           </button>
         </div>
 
@@ -1105,7 +1329,7 @@
       </div>
     </header>
 
-    <!-- 2. TAP-TO-TOGGLE SUM COMBINATIONS HELPER -->
+    <!-- 2. MOBILE TAP-TO-TOGGLE SUM COMBINATIONS HELPER -->
     <section id="helper-bar">
       <div class="helper-header">
         <div id="helper-toggle-area" role="button" tabindex="0" aria-expanded="false">
@@ -1121,6 +1345,7 @@
         </div>
 
         <div id="landscape-hud">
+          <button id="btn-landscape-device" class="icon-btn device-pill" type="button" style="padding:2px 8px; min-height:24px; font-size:10.5px;">Mobile</button>
           <span id="landscape-progress" class="stat-pill">0/0</span>
           <span id="landscape-timer" class="stat-pill">00:00</span>
         </div>
@@ -1144,14 +1369,14 @@
       </div>
     </section>
 
-    <!-- 3. ISOLATED BOARD VIEWPORT (PAN & TWO-FINGER PINCH-TO-ZOOM) -->
+    <!-- 3. ISOLATED BOARD VIEWPORT (PAN & ZOOM) -->
     <main id="board-viewport">
       <div id="board-stage">
         <div id="kakuro-grid" role="grid" aria-label="Kakuro Puzzle Board"></div>
       </div>
     </main>
 
-    <!-- Portrait Floating Hold-to-Expand Cursor Pill Overlay (Sibling outside #board-viewport) -->
+    <!-- Mobile Portrait Floating Hold-to-Expand Cursor Pill Overlay -->
     <button id="floating-cursor-pill" type="button" aria-label="Hold and drag to move cell cursor" title="Hold & drag to move selection">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="5 9 2 12 5 15"></polyline>
@@ -1173,8 +1398,43 @@
       </div>
     </div>
 
-    <!-- 4. FROZEN INPUT DOCK -->
+    <!-- 4. INPUT DOCK / RIGHT INSPECTOR SIDEBAR -->
     <footer id="input-dock">
+      <!-- Desktop Board View Zoom Controls -->
+      <div id="desktop-zoom-panel">
+        <span class="desktop-panel-label">Board View</span>
+        <div class="zoom-controls-group">
+          <button id="btn-zoom-out" class="icon-btn" type="button" title="Zoom Out (-)" style="min-height:26px; padding:2px 8px;">−</button>
+          <button id="btn-zoom-fit" class="icon-btn" type="button" title="Fit Board to Screen" style="min-height:26px; padding:2px 8px; font-size:11px;">100% Fit</button>
+          <button id="btn-zoom-in" class="icon-btn" type="button" title="Zoom In (+)" style="min-height:26px; padding:2px 8px;">+</button>
+        </div>
+      </div>
+
+      <!-- Desktop Always-Visible Sum Combinations Inspector -->
+      <div id="desktop-helper-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="desktop-panel-label">Sum Combinations</span>
+          <span style="font-size:10px; color:var(--text-secondary);">Click chip to highlight</span>
+        </div>
+        <div class="desktop-combo-grid">
+          <div id="desk-across-col" class="combo-col">
+            <div class="combo-col-header">
+              <span>ACROSS</span>
+              <span id="desk-across-meta">—</span>
+            </div>
+            <div id="desk-across-combos" class="combo-chips"></div>
+          </div>
+          <div id="desk-down-col" class="combo-col">
+            <div class="combo-col-header">
+              <span>DOWN</span>
+              <span id="desk-down-meta">—</span>
+            </div>
+            <div id="desk-down-combos" class="combo-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
       <div class="dock-toolbar">
         <button id="btn-input-mode" class="dock-btn" type="button" title="Toggle Numpad / Keyboard Mode">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1192,13 +1452,14 @@
           <span id="notes-label">Notes: OFF</span>
         </button>
 
-        <button id="btn-undo" class="dock-btn" type="button" title="Undo Move">Undo</button>
+        <button id="btn-undo" class="dock-btn" type="button" title="Undo Move (Ctrl+Z)">Undo</button>
         <button id="btn-check" class="dock-btn" type="button" title="Check Mistakes">Check</button>
         <button id="btn-hint" class="dock-btn" type="button" title="Reveal Selected Cell">Hint</button>
         <button id="btn-clear" class="dock-btn" type="button" title="Clear Board">Clear</button>
         <button id="btn-solve" class="dock-btn danger" type="button" title="Solve Entire Puzzle">Solve</button>
       </div>
 
+      <!-- 3x3 Numpad + Full-Width Erase -->
       <div id="numpad-grid">
         <button type="button" class="num-btn" data-num="1">1</button>
         <button type="button" class="num-btn" data-num="2">2</button>
@@ -1212,11 +1473,12 @@
         <button type="button" class="num-btn erase-btn" data-num="0" aria-label="Erase">⌫</button>
       </div>
 
+      <!-- Mobile Keyboard Hint -->
       <div id="keyboard-hint-bar" class="hidden">
         Keyboard Mode — Arrows move · Space switches run · 1–9 enter · Backspace clears · N toggles Notes
       </div>
 
-      <!-- Landscape Bottom Touch-Drag Cursor Touchpad -->
+      <!-- Mobile Landscape Bottom Touch-Drag Cursor Touchpad -->
       <div id="cursor-pad-wrap">
         <div id="cursor-pad" role="slider" aria-label="Drag to move cell cursor" tabindex="0">
           <span class="pad-chevron up" aria-hidden="true">▲</span>
@@ -1227,6 +1489,15 @@
             <div id="cursor-puck-dot"></div>
           </div>
         </div>
+      </div>
+
+      <!-- Desktop Keyboard Shortcuts Reference -->
+      <div id="desktop-shortcuts-panel">
+        <div class="desktop-panel-label" style="margin-bottom:4px;">Keyboard Shortcuts</div>
+        <div><span class="kbd-tag">Arrows</span> / <span class="kbd-tag">WASD</span> Move cell</div>
+        <div><span class="kbd-tag">1–9</span> Enter digit · <span class="kbd-tag">Bksp</span> Erase</div>
+        <div><span class="kbd-tag">Space</span> Switch run · <span class="kbd-tag">N</span> Pencil notes</div>
+        <div><span class="kbd-tag">Ctrl+Z</span> Undo · <span class="kbd-tag">Wheel</span> Zoom</div>
       </div>
     </footer>
   </div>
@@ -1269,15 +1540,18 @@
         grid: [],
         runs: new Map(),
         whiteCells: [],
+        isUnique: true,
         selected: null,
         focusDir: 'across',
         notesMode: false,
         inputMode: 'numpad',
+        deviceMode: 'mobile',
         controlsOpen: true,
         helperOpen: false,
         isLandscape: false,
         isBoardRotated: false,
         isCursorPillDragging: false,
+        pinnedChipKey: '',
         history: [],
         seconds: 0,
         timerId: null,
@@ -1303,6 +1577,12 @@
         downMeta: document.getElementById('down-meta'),
         acrossCombos: document.getElementById('across-combos'),
         downCombos: document.getElementById('down-combos'),
+        deskAcrossCol: document.getElementById('desk-across-col'),
+        deskDownCol: document.getElementById('desk-down-col'),
+        deskAcrossMeta: document.getElementById('desk-across-meta'),
+        deskDownMeta: document.getElementById('desk-down-meta'),
+        deskAcrossCombos: document.getElementById('desk-across-combos'),
+        deskDownCombos: document.getElementById('desk-down-combos'),
         numpadGrid: document.getElementById('numpad-grid'),
         keyboardHintBar: document.getElementById('keyboard-hint-bar'),
         toast: document.getElementById('toast-msg')
@@ -1320,12 +1600,8 @@
       }
 
       // =========================================================================
-      // 2. PROCEDURAL KAKURO GENERATOR, MRV SOLVER & DETERMINISTIC FALLBACK
+      // 2. PROCEDURAL KAKURO GENERATOR, MRV SOLVER & UNIQUENESS VERIFIER
       // =========================================================================
-      function randInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
-
       function shuffleArray(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -1366,201 +1642,186 @@
           }
         }
 
-        const step = difficulty === 'easy' ? 4 : difficulty === 'medium' ? 5 : difficulty === 'hard' ? 7 : 8;
+        const pairs = [];
         for (let r = 1; r < rows; r++) {
           for (let c = 1; c < cols; c++) {
             const symR = rows - r;
             const symC = cols - c;
-            if (r > symR || (r === symR && c > symC)) continue;
-
-            const phase = ((r * 3 + c * 5) % step) === 0;
-            const randBlock = Math.random() < profile.blockDensity;
-            if (phase || randBlock) {
-              mask[r][c] = false;
-              mask[symR][symC] = false;
+            if (r < symR || (r === symR && c <= symC)) {
+              pairs.push({ r: r, c: c, symR: symR, symC: symC });
             }
           }
         }
+        shuffleArray(pairs);
 
-        for (let iter = 0; iter < 40; iter++) {
-          let changed = false;
-
+        function hasNoSingletonRuns(testMask) {
           for (let r = 1; r < rows; r++) {
-            let start = -1;
+            let len = 0;
+            for (let c = 1; c < cols; c++) {
+              if (testMask[r][c]) {
+                len++;
+              } else {
+                if (len === 1) return false;
+                len = 0;
+              }
+            }
+            if (len === 1) return false;
+          }
+          for (let c = 1; c < cols; c++) {
+            let len = 0;
+            for (let r = 1; r < rows; r++) {
+              if (testMask[r][c]) {
+                len++;
+              } else {
+                if (len === 1) return false;
+                len = 0;
+              }
+            }
+            if (len === 1) return false;
+          }
+          return true;
+        }
+
+        function isConnected(testMask) {
+          let total = 0;
+          let start = null;
+          for (let r = 1; r < rows; r++) {
+            for (let c = 1; c < cols; c++) {
+              if (testMask[r][c]) {
+                total++;
+                if (!start) start = { r: r, c: c };
+              }
+            }
+          }
+          if (total < 16 || !start) return false;
+
+          const visited = Array.from({ length: rows }, function () {
+            return Array(cols).fill(false);
+          });
+          const queue = [start];
+          visited[start.r][start.c] = true;
+          let count = 0;
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+          while (queue.length > 0) {
+            const cur = queue.shift();
+            count++;
+            for (let d = 0; d < 4; d++) {
+              const nr = cur.r + dirs[d][0];
+              const nc = cur.c + dirs[d][1];
+              if (nr >= 1 && nr < rows && nc >= 1 && nc < cols && testMask[nr][nc] && !visited[nr][nc]) {
+                visited[nr][nc] = true;
+                queue.push({ r: nr, c: nc });
+              }
+            }
+          }
+          return count === total;
+        }
+
+        const targetBlocks = Math.floor(innerRows * innerCols * profile.blockDensity);
+        let placedBlocks = 0;
+
+        for (let i = 0; i < pairs.length && placedBlocks < targetBlocks; i++) {
+          const p = pairs[i];
+          if (!mask[p.r][p.c]) continue;
+          mask[p.r][p.c] = false;
+          mask[p.symR][p.symC] = false;
+
+          if (hasNoSingletonRuns(mask) && isConnected(mask)) {
+            placedBlocks += (p.r === p.symR && p.c === p.symC) ? 1 : 2;
+          } else {
+            mask[p.r][p.c] = true;
+            mask[p.symR][p.symC] = true;
+          }
+        }
+
+        let splitChanged = true;
+        let safety = 0;
+        while (splitChanged && safety++ < 40) {
+          splitChanged = false;
+          for (let r = 1; r < rows; r++) {
+            let runStart = -1;
             for (let c = 1; c <= cols; c++) {
               const isWhite = c < cols && mask[r][c];
-              if (isWhite && start === -1) {
-                start = c;
-              } else if (!isWhite && start !== -1) {
-                const len = c - start;
+              if (isWhite && runStart === -1) {
+                runStart = c;
+              } else if (!isWhite && runStart !== -1) {
+                const len = c - runStart;
                 if (len > maxLen) {
-                  const splitOffset = Math.min(maxLen, Math.max(2, Math.floor(len / 2) + randInt(-1, 1)));
-                  const splitC = start + splitOffset;
-                  if (splitC < c) {
-                    mask[r][splitC] = false;
-                    mask[rows - r][cols - splitC] = false;
-                    changed = true;
+                  const splitCol = runStart + Math.floor(len / 2);
+                  const symR = rows - r;
+                  const symC = cols - splitCol;
+                  mask[r][splitCol] = false;
+                  mask[symR][symC] = false;
+                  if (hasNoSingletonRuns(mask) && isConnected(mask)) {
+                    splitChanged = true;
+                    break;
+                  } else {
+                    mask[r][splitCol] = true;
+                    mask[symR][symC] = true;
                   }
                 }
-                start = -1;
+                runStart = -1;
               }
             }
+            if (splitChanged) break;
           }
 
-          for (let c = 1; c < cols; c++) {
-            let start = -1;
-            for (let r = 1; r <= rows; r++) {
-              const isWhite = r < rows && mask[r][c];
-              if (isWhite && start === -1) {
-                start = r;
-              } else if (!isWhite && start !== -1) {
-                const len = r - start;
-                if (len > maxLen) {
-                  const splitOffset = Math.min(maxLen, Math.max(2, Math.floor(len / 2) + randInt(-1, 1)));
-                  const splitR = start + splitOffset;
-                  if (splitR < r) {
-                    mask[splitR][c] = false;
-                    mask[rows - splitR][cols - c] = false;
-                    changed = true;
+          if (!splitChanged) {
+            for (let c = 1; c < cols; c++) {
+              let runStart = -1;
+              for (let r = 1; r <= rows; r++) {
+                const isWhite = r < rows && mask[r][c];
+                if (isWhite && runStart === -1) {
+                  runStart = r;
+                } else if (!isWhite && runStart !== -1) {
+                  const len = r - runStart;
+                  if (len > maxLen) {
+                    const splitRow = runStart + Math.floor(len / 2);
+                    const symR = rows - splitRow;
+                    const symC = cols - c;
+                    mask[splitRow][c] = false;
+                    mask[symR][symC] = false;
+                    if (hasNoSingletonRuns(mask) && isConnected(mask)) {
+                      splitChanged = true;
+                      break;
+                    } else {
+                      mask[splitRow][c] = true;
+                      mask[symR][symC] = true;
+                    }
                   }
+                  runStart = -1;
                 }
-                start = -1;
               }
+              if (splitChanged) break;
             }
           }
-
-          for (let r = 1; r < rows; r++) {
-            for (let c = 1; c < cols; c++) {
-              if (!mask[r][c]) continue;
-              const leftW = c > 1 && mask[r][c - 1];
-              const rightW = c + 1 < cols && mask[r][c + 1];
-              if (!leftW && !rightW) {
-                if (c + 1 < cols && (c + 2 >= cols || !mask[r][c + 2])) {
-                  mask[r][c + 1] = true;
-                  mask[rows - r][cols - (c + 1)] = true;
-                } else if (c - 1 >= 1 && (c - 2 < 1 || !mask[r][c - 2])) {
-                  mask[r][c - 1] = true;
-                  mask[rows - r][cols - (c - 1)] = true;
-                } else {
-                  mask[r][c] = false;
-                  mask[rows - r][cols - c] = false;
-                }
-                changed = true;
-              }
-            }
-          }
-
-          for (let r = 1; r < rows; r++) {
-            for (let c = 1; c < cols; c++) {
-              if (!mask[r][c]) continue;
-              const upW = r > 1 && mask[r - 1][c];
-              const downW = r + 1 < rows && mask[r + 1][c];
-              if (!upW && !downW) {
-                if (r + 1 < rows && (r + 2 >= rows || !mask[r + 2][c])) {
-                  mask[r + 1][c] = true;
-                  mask[rows - (r + 1)][cols - c] = true;
-                } else if (r - 1 >= 1 && (r - 2 < 1 || !mask[r - 2][c])) {
-                  mask[r - 1][c] = true;
-                  mask[rows - (r - 1)][cols - c] = true;
-                } else {
-                  mask[r][c] = false;
-                  mask[rows - r][cols - c] = false;
-                }
-                changed = true;
-              }
-            }
-          }
-
-          if (!changed) break;
         }
 
-        const visited = Array.from({ length: rows }, function () {
-          return Array(cols).fill(false);
-        });
-        let bestComp = [];
-        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-
         for (let r = 1; r < rows; r++) {
+          let len = 0;
           for (let c = 1; c < cols; c++) {
-            if (mask[r][c] && !visited[r][c]) {
-              const comp = [];
-              const q = [[r, c]];
-              visited[r][c] = true;
-              while (q.length > 0) {
-                const cur = q.shift();
-                comp.push(cur);
-                for (let d = 0; d < 4; d++) {
-                  const nr = cur[0] + dirs[d][0];
-                  const nc = cur[1] + dirs[d][1];
-                  if (nr >= 1 && nr < rows && nc >= 1 && nc < cols && mask[nr][nc] && !visited[nr][nc]) {
-                    visited[nr][nc] = true;
-                    q.push([nr, nc]);
-                  }
-                }
-              }
-              if (comp.length > bestComp.length) {
-                bestComp = comp;
-              }
+            if (mask[r][c]) len++;
+            else {
+              if (len === 1 || len > 9) return null;
+              len = 0;
             }
           }
-        }
-
-        const cleanMask = Array.from({ length: rows }, function () {
-          return Array(cols).fill(false);
-        });
-        for (let i = 0; i < bestComp.length; i++) {
-          cleanMask[bestComp[i][0]][bestComp[i][1]] = true;
-        }
-
-        for (let pass = 0; pass < 8; pass++) {
-          let removed = false;
-          for (let r = 1; r < rows; r++) {
-            for (let c = 1; c < cols; c++) {
-              if (!cleanMask[r][c]) continue;
-              const hOk = (c > 1 && cleanMask[r][c - 1]) || (c + 1 < cols && cleanMask[r][c + 1]);
-              const vOk = (r > 1 && cleanMask[r - 1][c]) || (r + 1 < rows && cleanMask[r + 1][c]);
-              if (!hOk || !vOk) {
-                cleanMask[r][c] = false;
-                removed = true;
-              }
-            }
-          }
-          if (!removed) break;
-        }
-
-        let whiteCount = 0;
-        for (let r = 1; r < rows; r++) {
-          for (let c = 1; c < cols; c++) {
-            if (cleanMask[r][c]) whiteCount++;
-          }
-        }
-        const minTarget = Math.floor(innerRows * innerCols * 0.48);
-        if (whiteCount < minTarget) return null;
-
-        for (let r = 1; r < rows; r++) {
-          let run = 0;
-          for (let c = 1; c <= cols; c++) {
-            if (c < cols && cleanMask[r][c]) {
-              run++;
-            } else {
-              if (run === 1 || run > 9) return null;
-              run = 0;
-            }
-          }
+          if (len === 1 || len > 9) return null;
         }
         for (let c = 1; c < cols; c++) {
-          let run = 0;
-          for (let r = 1; r <= rows; r++) {
-            if (r < rows && cleanMask[r][c]) {
-              run++;
-            } else {
-              if (run === 1 || run > 9) return null;
-              run = 0;
+          let len = 0;
+          for (let r = 1; r < rows; r++) {
+            if (mask[r][c]) len++;
+            else {
+              if (len === 1 || len > 9) return null;
+              len = 0;
             }
           }
+          if (len === 1 || len > 9) return null;
         }
 
-        return cleanMask;
+        return hasNoSingletonRuns(mask) && isConnected(mask) ? mask : null;
       }
 
       function extractStructureFromMask(mask, rows, cols) {
@@ -1568,9 +1829,9 @@
           return Array.from({ length: cols }, function (__, c) {
             if (mask[r][c]) {
               return {
-                type: 'white',
                 r: r,
                 c: c,
+                type: 'white',
                 solution: 0,
                 value: 0,
                 notes: new Set(),
@@ -1580,9 +1841,9 @@
               };
             }
             return {
-              type: 'solid',
               r: r,
               c: c,
+              type: 'solid',
               acrossClue: null,
               downClue: null
             };
@@ -1591,10 +1852,8 @@
 
         const runs = new Map();
         const whiteCells = [];
-        let nextRunId = 1;
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
+        for (let r = 1; r < rows; r++) {
+          for (let c = 1; c < cols; c++) {
             if (grid[r][c].type === 'white') {
               whiteCells.push(grid[r][c]);
             }
@@ -1611,22 +1870,20 @@
                 cells.push({ r: r, c: c });
                 c++;
               }
-              if (cells.length >= 2) {
-                const id = 'A' + (nextRunId++);
-                const clueCell = grid[r][startC - 1];
-                clueCell.type = 'clue';
-                clueCell.acrossClue = 0;
-                runs.set(id, {
-                  id: id,
-                  dir: 'across',
-                  clueR: r,
-                  clueC: startC - 1,
-                  cells: cells,
-                  sum: 0
-                });
-                for (let i = 0; i < cells.length; i++) {
-                  grid[cells[i].r][cells[i].c].acrossRunId = id;
-                }
+              const clueR = r;
+              const clueC = startC - 1;
+              const runId = 'A_' + clueR + '_' + clueC;
+              grid[clueR][clueC].type = 'clue';
+              runs.set(runId, {
+                id: runId,
+                dir: 'across',
+                clueR: clueR,
+                clueC: clueC,
+                cells: cells,
+                sum: 0
+              });
+              for (let i = 0; i < cells.length; i++) {
+                grid[cells[i].r][cells[i].c].acrossRunId = runId;
               }
             } else {
               c++;
@@ -1644,22 +1901,20 @@
                 cells.push({ r: r, c: c });
                 r++;
               }
-              if (cells.length >= 2) {
-                const id = 'D' + (nextRunId++);
-                const clueCell = grid[startR - 1][c];
-                clueCell.type = 'clue';
-                clueCell.downClue = 0;
-                runs.set(id, {
-                  id: id,
-                  dir: 'down',
-                  clueR: startR - 1,
-                  clueC: c,
-                  cells: cells,
-                  sum: 0
-                });
-                for (let i = 0; i < cells.length; i++) {
-                  grid[cells[i].r][cells[i].c].downRunId = id;
-                }
+              const clueR = startR - 1;
+              const clueC = c;
+              const runId = 'D_' + clueR + '_' + clueC;
+              grid[clueR][clueC].type = 'clue';
+              runs.set(runId, {
+                id: runId,
+                dir: 'down',
+                clueR: clueR,
+                clueC: clueC,
+                cells: cells,
+                sum: 0
+              });
+              for (let i = 0; i < cells.length; i++) {
+                grid[cells[i].r][cells[i].c].downRunId = runId;
               }
             } else {
               r++;
@@ -1667,10 +1922,66 @@
           }
         }
 
-        return { grid: grid, runs: runs, whiteCells: whiteCells };
+        return { grid: grid, runs: runs, whiteCells: whiteCells, isUnique: false };
       }
 
-      function populateDigitsMRV(puzzle, difficulty, deadlineMs) {
+      const POPCOUNT_512 = new Uint8Array(512);
+      const SUM_512 = new Uint16Array(512);
+      for (let mask = 0; mask < 512; mask++) {
+        let cnt = 0;
+        let sum = 0;
+        for (let d = 1; d <= 9; d++) {
+          if (mask & (1 << (d - 1))) {
+            cnt++;
+            sum += d;
+          }
+        }
+        POPCOUNT_512[mask] = cnt;
+        SUM_512[mask] = sum;
+      }
+
+      function getRemainingSumBounds(availMask9, emptyCount) {
+        if (emptyCount <= 0) return { min: 0, max: 0 };
+        if (POPCOUNT_512[availMask9] < emptyCount) return null;
+
+        let minSum = 0;
+        let picked = 0;
+        for (let d = 1; d <= 9 && picked < emptyCount; d++) {
+          if (availMask9 & (1 << (d - 1))) {
+            minSum += d;
+            picked++;
+          }
+        }
+
+        let maxSum = 0;
+        picked = 0;
+        for (let d = 9; d >= 1 && picked < emptyCount; d--) {
+          if (availMask9 & (1 << (d - 1))) {
+            maxSum += d;
+            picked++;
+          }
+        }
+        return { min: minSum, max: maxSum };
+      }
+
+      function recomputePuzzleClues(puzzle) {
+        puzzle.runs.forEach(function (run) {
+          let sum = 0;
+          for (let i = 0; i < run.cells.length; i++) {
+            const rc = run.cells[i];
+            sum += puzzle.grid[rc.r][rc.c].solution;
+          }
+          run.sum = sum;
+          const clueCell = puzzle.grid[run.clueR][run.clueC];
+          if (run.dir === 'across') {
+            clueCell.acrossClue = sum;
+          } else {
+            clueCell.downClue = sum;
+          }
+        });
+      }
+
+      function populateDigitsMRV(puzzle, difficulty, deadlineMs, fixedAssignMap) {
         const whiteCells = puzzle.whiteCells;
         const n = whiteCells.length;
         const runMask = new Map();
@@ -1682,6 +1993,20 @@
         const cellIndexMap = new Map();
         for (let i = 0; i < n; i++) {
           cellIndexMap.set(whiteCells[i].r + ',' + whiteCells[i].c, i);
+        }
+
+        let prefilled = 0;
+        if (fixedAssignMap) {
+          fixedAssignMap.forEach(function (val, idx) {
+            if (idx >= 0 && idx < n && val >= 1 && val <= 9) {
+              assigned[idx] = val;
+              prefilled++;
+              const cell = whiteCells[idx];
+              const bit = 1 << val;
+              runMask.set(cell.acrossRunId, (runMask.get(cell.acrossRunId) || 0) | bit);
+              runMask.set(cell.downRunId, (runMask.get(cell.downRunId) || 0) | bit);
+            }
+          });
         }
 
         const peerIndices = Array.from({ length: n }, function (_, idx) {
@@ -1733,12 +2058,7 @@
             const avail = (~used) & 0x3fe;
             if (avail === 0) return false;
 
-            let cnt = 0;
-            let tmp = avail;
-            while (tmp) {
-              tmp &= tmp - 1;
-              cnt++;
-            }
+            const cnt = POPCOUNT_512[avail >> 1];
             if (cnt < bestCount) {
               bestCount = cnt;
               bestIdx = i;
@@ -1796,28 +2116,257 @@
           return false;
         }
 
-        if (!backtrack(0)) return false;
+        if (!backtrack(prefilled)) return false;
 
         for (let i = 0; i < n; i++) {
           whiteCells[i].solution = assigned[i];
         }
 
-        puzzle.runs.forEach(function (run) {
-          let sum = 0;
-          for (let i = 0; i < run.cells.length; i++) {
-            const rc = run.cells[i];
-            sum += puzzle.grid[rc.r][rc.c].solution;
+        recomputePuzzleClues(puzzle);
+        return true;
+      }
+
+      function countSolutions(puzzle, limit, timeBudgetMs) {
+        const whiteCells = puzzle.whiteCells;
+        const n = whiteCells.length;
+        if (n === 0) return { count: 0, timedOut: false, solutions: [] };
+
+        const runList = Array.from(puzzle.runs.values());
+        const numRuns = runList.length;
+        const runIdToIndex = new Map();
+        const runTargetSum = new Int16Array(numRuns);
+        const runLength = new Int8Array(numRuns);
+        const runUsedMask = new Int16Array(numRuns);
+        const runPartialSum = new Int16Array(numRuns);
+        const runFilledCount = new Int8Array(numRuns);
+
+        for (let rIdx = 0; rIdx < numRuns; rIdx++) {
+          const run = runList[rIdx];
+          runIdToIndex.set(run.id, rIdx);
+          runTargetSum[rIdx] = run.sum;
+          runLength[rIdx] = run.cells.length;
+        }
+
+        const cellAcrossIdx = new Int16Array(n);
+        const cellDownIdx = new Int16Array(n);
+        const cellIndexMap = new Map();
+        for (let i = 0; i < n; i++) {
+          const wc = whiteCells[i];
+          cellAcrossIdx[i] = runIdToIndex.get(wc.acrossRunId);
+          cellDownIdx[i] = runIdToIndex.get(wc.downRunId);
+          cellIndexMap.set(wc.r + ',' + wc.c, i);
+        }
+
+        const peerIndices = Array.from({ length: n }, function (_, idx) {
+          const wc = whiteCells[idx];
+          const set = new Set();
+          const aRun = puzzle.runs.get(wc.acrossRunId);
+          const dRun = puzzle.runs.get(wc.downRunId);
+          if (aRun) {
+            for (let k = 0; k < aRun.cells.length; k++) {
+              const pIdx = cellIndexMap.get(aRun.cells[k].r + ',' + aRun.cells[k].c);
+              if (pIdx !== undefined && pIdx !== idx) set.add(pIdx);
+            }
           }
-          run.sum = sum;
-          const clueCell = puzzle.grid[run.clueR][run.clueC];
-          if (run.dir === 'across') {
-            clueCell.acrossClue = sum;
-          } else {
-            clueCell.downClue = sum;
+          if (dRun) {
+            for (let k = 0; k < dRun.cells.length; k++) {
+              const pIdx = cellIndexMap.get(dRun.cells[k].r + ',' + dRun.cells[k].c);
+              if (pIdx !== undefined && pIdx !== idx) set.add(pIdx);
+            }
           }
+          return Array.from(set);
         });
 
-        return true;
+        const assigned = new Int8Array(n);
+        const solutions = [];
+        let foundCount = 0;
+        let timedOut = false;
+        let nodes = 0;
+        const deadline = performance.now() + timeBudgetMs;
+
+        function canRunStillComplete(rIdx) {
+          const remLen = runLength[rIdx] - runFilledCount[rIdx];
+          const remSum = runTargetSum[rIdx] - runPartialSum[rIdx];
+          if (remLen === 0) return remSum === 0;
+          if (remSum <= 0) return false;
+          const availMask = (~runUsedMask[rIdx]) & 0x1ff;
+          const bounds = getRemainingSumBounds(availMask, remLen);
+          if (!bounds) return false;
+          return remSum >= bounds.min && remSum <= bounds.max;
+        }
+
+        function getValidDomainMask(cellIdx) {
+          const aIdx = cellAcrossIdx[cellIdx];
+          const dIdx = cellDownIdx[cellIdx];
+          const used = runUsedMask[aIdx] | runUsedMask[dIdx];
+          const avail = (~used) & 0x1ff;
+          if (avail === 0) return 0;
+
+          const aRemLen = runLength[aIdx] - runFilledCount[aIdx] - 1;
+          const aRemTarget = runTargetSum[aIdx] - runPartialSum[aIdx];
+          const dRemLen = runLength[dIdx] - runFilledCount[dIdx] - 1;
+          const dRemTarget = runTargetSum[dIdx] - runPartialSum[dIdx];
+
+          let validMask = 0;
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            if (!(avail & bit)) continue;
+
+            const aNextRem = aRemTarget - d;
+            if (aRemLen === 0) {
+              if (aNextRem !== 0) continue;
+            } else {
+              if (aNextRem <= 0) continue;
+              const aNextAvail = (~(runUsedMask[aIdx] | bit)) & 0x1ff;
+              const aBounds = getRemainingSumBounds(aNextAvail, aRemLen);
+              if (!aBounds || aNextRem < aBounds.min || aNextRem > aBounds.max) continue;
+            }
+
+            const dNextRem = dRemTarget - d;
+            if (dRemLen === 0) {
+              if (dNextRem !== 0) continue;
+            } else {
+              if (dNextRem <= 0) continue;
+              const dNextAvail = (~(runUsedMask[dIdx] | bit)) & 0x1ff;
+              const dBounds = getRemainingSumBounds(dNextAvail, dRemLen);
+              if (!dBounds || dNextRem < dBounds.min || dNextRem > dBounds.max) continue;
+            }
+
+            validMask |= bit;
+          }
+          return validMask;
+        }
+
+        function dfs(filledCount) {
+          if (foundCount >= limit || timedOut) return;
+          if ((++nodes & 63) === 0 && performance.now() > deadline) {
+            timedOut = true;
+            return;
+          }
+
+          if (filledCount === n) {
+            foundCount++;
+            solutions.push(Int8Array.from(assigned));
+            return;
+          }
+
+          let bestIdx = -1;
+          let bestMask = 0;
+          let bestCount = 10;
+
+          for (let i = 0; i < n; i++) {
+            if (assigned[i] !== 0) continue;
+            const domMask = getValidDomainMask(i);
+            if (domMask === 0) return;
+            const cnt = POPCOUNT_512[domMask];
+            if (cnt < bestCount) {
+              bestCount = cnt;
+              bestIdx = i;
+              bestMask = domMask;
+              if (cnt === 1) break;
+            }
+          }
+
+          const aIdx = cellAcrossIdx[bestIdx];
+          const dIdx = cellDownIdx[bestIdx];
+          const peers = peerIndices[bestIdx];
+
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            if (!(bestMask & bit)) continue;
+
+            assigned[bestIdx] = d;
+            runUsedMask[aIdx] |= bit;
+            runPartialSum[aIdx] += d;
+            runFilledCount[aIdx]++;
+            runUsedMask[dIdx] |= bit;
+            runPartialSum[dIdx] += d;
+            runFilledCount[dIdx]++;
+
+            let forwardOk = canRunStillComplete(aIdx) && canRunStillComplete(dIdx);
+            if (forwardOk) {
+              for (let p = 0; p < peers.length; p++) {
+                const pIdx = peers[p];
+                if (assigned[pIdx] === 0 && getValidDomainMask(pIdx) === 0) {
+                  forwardOk = false;
+                  break;
+                }
+              }
+            }
+
+            if (forwardOk) {
+              dfs(filledCount + 1);
+            }
+
+            assigned[bestIdx] = 0;
+            runUsedMask[aIdx] &= ~bit;
+            runPartialSum[aIdx] -= d;
+            runFilledCount[aIdx]--;
+            runUsedMask[dIdx] &= ~bit;
+            runPartialSum[dIdx] -= d;
+            runFilledCount[dIdx]--;
+
+            if (foundCount >= limit || timedOut) return;
+          }
+        }
+
+        dfs(0);
+        return { count: foundCount, timedOut: timedOut, solutions: solutions };
+      }
+
+      function disambiguatePuzzle(puzzle, difficulty, deadlineMs) {
+        const solverBudget = puzzle.whiteCells.length >= 160 ? 55 : 35;
+        let check = countSolutions(puzzle, 2, solverBudget);
+        if (!check.timedOut && check.count === 1) {
+          puzzle.isUnique = true;
+          return true;
+        }
+
+        for (let step = 0; step < 5; step++) {
+          if (performance.now() > deadlineMs) break;
+          if (check.solutions.length < 2) break;
+
+          const sol1 = check.solutions[0];
+          const sol2 = check.solutions[1];
+          const diffIndices = [];
+          for (let i = 0; i < puzzle.whiteCells.length; i++) {
+            if (sol1[i] !== sol2[i]) diffIndices.push(i);
+          }
+          if (diffIndices.length === 0) break;
+
+          shuffleArray(diffIndices);
+          let mutated = false;
+
+          for (let k = 0; k < Math.min(diffIndices.length, 4); k++) {
+            if (performance.now() > deadlineMs) break;
+            const targetIdx = diffIndices[k];
+            const badVals = new Set([sol1[targetIdx], sol2[targetIdx]]);
+            const altDigits = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]).filter(function (d) {
+              return !badVals.has(d);
+            });
+
+            for (let a = 0; a < altDigits.length; a++) {
+              if (performance.now() > deadlineMs) break;
+              const fixed = new Map();
+              fixed.set(targetIdx, altDigits[a]);
+              if (populateDigitsMRV(puzzle, difficulty, Math.min(deadlineMs, performance.now() + 35), fixed)) {
+                mutated = true;
+                break;
+              }
+            }
+            if (mutated) break;
+          }
+
+          if (!mutated) break;
+          check = countSolutions(puzzle, 2, solverBudget);
+          if (!check.timedOut && check.count === 1) {
+            puzzle.isUnique = true;
+            return true;
+          }
+        }
+
+        puzzle.isUnique = !check.timedOut && check.count === 1;
+        return puzzle.isUnique;
       }
 
       function buildFallbackPuzzle(rows, cols) {
@@ -1855,32 +2404,25 @@
         }
 
         const structure = extractStructureFromMask(mask, rows, cols);
-        if (!populateDigitsMRV(structure, 'medium', performance.now() + 180)) {
+        if (!populateDigitsMRV(structure, 'medium', performance.now() + 140)) {
           const perm = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
           for (let i = 0; i < structure.whiteCells.length; i++) {
             const wc = structure.whiteCells[i];
             wc.solution = perm[(wc.r * 3 + wc.c) % 9];
           }
-          structure.runs.forEach(function (run) {
-            let sum = 0;
-            for (let i = 0; i < run.cells.length; i++) {
-              const rc = run.cells[i];
-              sum += structure.grid[rc.r][rc.c].solution;
-            }
-            run.sum = sum;
-            const clueCell = structure.grid[run.clueR][run.clueC];
-            if (run.dir === 'across') clueCell.acrossClue = sum;
-            else clueCell.downClue = sum;
-          });
+          recomputePuzzleClues(structure);
         }
+        disambiguatePuzzle(structure, 'medium', performance.now() + 90);
         return structure;
       }
 
       function generateKakuroPuzzle(rows, cols, difficulty) {
         const startTime = performance.now();
-        const totalBudget = rows * cols >= 400 ? 320 : 220;
+        const isLarge = rows * cols >= 400;
+        const totalBudget = isLarge ? 260 : 180;
+        let bestCandidate = null;
 
-        for (let attempt = 0; attempt < 18; attempt++) {
+        for (let attempt = 0; attempt < 16; attempt++) {
           if (performance.now() - startTime > totalBudget) break;
           const mask = buildSymmetricMask(rows, cols, difficulty);
           if (!mask) continue;
@@ -1888,21 +2430,24 @@
           const puzzle = extractStructureFromMask(mask, rows, cols);
           if (puzzle.whiteCells.length < 16) continue;
 
-          const attemptDeadline = Math.min(startTime + totalBudget, performance.now() + 85);
+          const attemptDeadline = Math.min(startTime + totalBudget, performance.now() + (isLarge ? 75 : 55));
           if (populateDigitsMRV(puzzle, difficulty, attemptDeadline)) {
-            return puzzle;
+            if (!bestCandidate) bestCandidate = puzzle;
+            if (disambiguatePuzzle(puzzle, difficulty, startTime + totalBudget)) {
+              return puzzle;
+            }
           }
         }
 
+        if (bestCandidate) return bestCandidate;
         return buildFallbackPuzzle(rows, cols);
       }
 
       // =========================================================================
-      // 3. COORDINATE MAPPING (WIDE PUZZLES STAY UNROTATED IN LANDSCAPE)
+      // 3. COORDINATE MAPPING (DESKTOP NEVER ROTATES; MOBILE ROTATES TALL GRIDS)
       // =========================================================================
-      function computeBoardRotated(isLandscape, rows, cols) {
-        // Only rotate 90° CCW in landscape if the puzzle is tall (rows > cols);
-        // wide puzzles (cols > rows, e.g., 9l × 17w and 15l × 30w) remain unrotated.
+      function computeBoardRotated(deviceMode, isLandscape, rows, cols) {
+        if (deviceMode === 'desktop') return false;
         return Boolean(isLandscape && rows > cols);
       }
 
@@ -1923,7 +2468,7 @@
       }
 
       // =========================================================================
-      // 4. SUM COMBINATIONS HELPER
+      // 4. SUM COMBINATIONS HELPER (MOBILE BAR + DESKTOP ALWAYS-ON INSPECTOR)
       // =========================================================================
       const comboCache = new Map();
       function getPartitions(targetSum, length) {
@@ -1948,6 +2493,7 @@
       }
 
       function renderRunHelper(run, metaEl, chipsEl) {
+        if (!metaEl || !chipsEl) return;
         if (!run) {
           metaEl.textContent = '—';
           chipsEl.innerHTML = '<span style="font-size:10.5px; color:var(--text-secondary);">No run</span>';
@@ -1972,6 +2518,8 @@
         const html = [];
         for (let i = 0; i < combos.length; i++) {
           const combo = combos[i];
+          const text = combo.join('');
+          const chipKey = run.id + ':' + text;
           let compatible = true;
           for (let p = 0; p < placed.length; p++) {
             if (combo.indexOf(placed[p]) === -1) {
@@ -1979,31 +2527,43 @@
               break;
             }
           }
-          html.push('<span class="combo-chip' + (compatible ? '' : ' dimmed') + '">' + combo.join('') + '</span>');
+          const pinnedClass = state.pinnedChipKey === chipKey ? ' pinned-chip' : '';
+          html.push(
+            '<span class="combo-chip' + (compatible ? '' : ' dimmed') + pinnedClass +
+            '" data-chip-key="' + chipKey + '">' + text + '</span>'
+          );
         }
         chipsEl.innerHTML = html.join('');
       }
 
       function updateSumHelper() {
-        if (!state.helperOpen) return;
+        const shouldRender = state.deviceMode === 'desktop' || state.helperOpen;
+        if (!shouldRender) return;
+
         if (!state.selected) {
           renderRunHelper(null, el.acrossMeta, el.acrossCombos);
           renderRunHelper(null, el.downMeta, el.downCombos);
+          renderRunHelper(null, el.deskAcrossMeta, el.deskAcrossCombos);
+          renderRunHelper(null, el.deskDownMeta, el.deskDownCombos);
           return;
         }
+
         const cell = state.grid[state.selected.r][state.selected.c];
         const canAcross = cell && cell.acrossRunId ? state.runs.get(cell.acrossRunId) : null;
         const canDown = cell && cell.downRunId ? state.runs.get(cell.downRunId) : null;
 
-        // Only swap Across/Down runs when the board itself is rotated 90° CCW
         const dispAcrossRun = state.isBoardRotated ? canDown : canAcross;
         const dispDownRun = state.isBoardRotated ? canAcross : canDown;
 
-        el.acrossCol.classList.toggle('focused-run', state.focusDir === 'across');
-        el.downCol.classList.toggle('focused-run', state.focusDir === 'down');
+        if (el.acrossCol) el.acrossCol.classList.toggle('focused-run', state.focusDir === 'across');
+        if (el.downCol) el.downCol.classList.toggle('focused-run', state.focusDir === 'down');
+        if (el.deskAcrossCol) el.deskAcrossCol.classList.toggle('focused-run', state.focusDir === 'across');
+        if (el.deskDownCol) el.deskDownCol.classList.toggle('focused-run', state.focusDir === 'down');
 
         renderRunHelper(dispAcrossRun, el.acrossMeta, el.acrossCombos);
         renderRunHelper(dispDownRun, el.downMeta, el.downCombos);
+        renderRunHelper(dispAcrossRun, el.deskAcrossMeta, el.deskAcrossCombos);
+        renderRunHelper(dispDownRun, el.deskDownMeta, el.deskDownCombos);
       }
 
       // =========================================================================
@@ -2055,7 +2615,6 @@
             div.className = 'k-cell type-' + cell.type;
 
             if (cell.type === 'clue') {
-              // Only swap Across/Down clue labels when the board is rotated 90° CCW
               const dispAcross = state.isBoardRotated ? cell.downClue : cell.acrossClue;
               const dispDown = state.isBoardRotated ? cell.acrossClue : cell.downClue;
 
@@ -2126,7 +2685,7 @@
       }
 
       // =========================================================================
-      // 6. VIEWPORT TRANSFORM, FIT-TO-SCREEN, PAN & TWO-FINGER PINCH-TO-ZOOM
+      // 6. VIEWPORT TRANSFORM, FIT-TO-SCREEN, PAN & PINCH/WHEEL ZOOM
       // =========================================================================
       function applyBoardTransform() {
         if (!el.stage) return;
@@ -2144,13 +2703,27 @@
         const stageW = dims.dCols * (cellPx + 1) + 32;
         const stageH = dims.dRows * (cellPx + 1) + 32;
 
-        const scaleX = (vw - 12) / stageW;
-        const scaleY = (vh - 12) / stageH;
-        const fitScale = Math.max(0.32, Math.min(1.45, Math.min(scaleX, scaleY)));
+        const scaleX = (vw - 16) / stageW;
+        const scaleY = (vh - 16) / stageH;
+        const maxFit = state.deviceMode === 'desktop' ? 1.65 : 1.45;
+        const fitScale = Math.max(0.32, Math.min(maxFit, Math.min(scaleX, scaleY)));
 
         state.zoom = fitScale;
         state.panX = Math.max(4, (vw - stageW * fitScale) / 2);
         state.panY = Math.max(4, (vh - stageH * fitScale) / 2);
+        applyBoardTransform();
+      }
+
+      function zoomAtCenter(factor) {
+        if (!el.viewport) return;
+        const rect = el.viewport.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const nextZoom = Math.max(0.28, Math.min(2.8, state.zoom * factor));
+        const ratio = nextZoom / state.zoom;
+        state.panX = cx - (cx - state.panX) * ratio;
+        state.panY = cy - (cy - state.panY) * ratio;
+        state.zoom = nextZoom;
         applyBoardTransform();
       }
 
@@ -2458,16 +3031,77 @@
       }
 
       function checkBoard() {
-        let mistakes = 0;
         for (let i = 0; i < state.whiteCells.length; i++) {
-          const cell = state.whiteCells[i];
-          if (cell.value > 0 && cell.value !== cell.solution) {
-            cell.error = true;
-            mistakes++;
-          } else {
-            cell.error = false;
+          state.whiteCells[i].error = false;
+        }
+
+        state.runs.forEach(function (run) {
+          const seenByDigit = new Map();
+          let enteredSum = 0;
+          let emptyCount = 0;
+          let usedMask9 = 0;
+          const enteredCells = [];
+
+          for (let i = 0; i < run.cells.length; i++) {
+            const rc = run.cells[i];
+            const cell = state.grid[rc.r][rc.c];
+            const val = cell.value;
+            if (val > 0) {
+              enteredCells.push(cell);
+              enteredSum += val;
+              usedMask9 |= (1 << (val - 1));
+              if (!seenByDigit.has(val)) {
+                seenByDigit.set(val, [cell]);
+              } else {
+                seenByDigit.get(val).push(cell);
+              }
+            } else {
+              emptyCount++;
+            }
+          }
+
+          seenByDigit.forEach(function (cellsWithDigit) {
+            if (cellsWithDigit.length > 1) {
+              for (let j = 0; j < cellsWithDigit.length; j++) {
+                cellsWithDigit[j].error = true;
+              }
+            }
+          });
+
+          if (enteredCells.length > 0) {
+            if (emptyCount === 0) {
+              if (enteredSum !== run.sum) {
+                for (let j = 0; j < enteredCells.length; j++) {
+                  enteredCells[j].error = true;
+                }
+              }
+            } else {
+              const remTarget = run.sum - enteredSum;
+              const availMask9 = (~usedMask9) & 0x1ff;
+              const bounds = getRemainingSumBounds(availMask9, emptyCount);
+              if (remTarget <= 0 || !bounds || remTarget < bounds.min || remTarget > bounds.max) {
+                for (let j = 0; j < enteredCells.length; j++) {
+                  enteredCells[j].error = true;
+                }
+              }
+            }
+          }
+        });
+
+        if (state.isUnique) {
+          for (let i = 0; i < state.whiteCells.length; i++) {
+            const cell = state.whiteCells[i];
+            if (cell.value > 0 && cell.value !== cell.solution) {
+              cell.error = true;
+            }
           }
         }
+
+        let mistakes = 0;
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          if (state.whiteCells[i].error) mistakes++;
+        }
+
         renderBoard();
         showToast(mistakes === 0 ? 'All entered digits look good!' : mistakes + ' mistake' + (mistakes > 1 ? 's' : '') + ' highlighted');
       }
@@ -2530,11 +3164,42 @@
 
       function checkVictoryCondition() {
         if (state.whiteCells.length === 0) return;
+
         for (let i = 0; i < state.whiteCells.length; i++) {
-          if (state.whiteCells[i].value !== state.whiteCells[i].solution) return;
+          if (state.whiteCells[i].value === 0) return;
         }
+
+        let allRunsValid = true;
+        state.runs.forEach(function (run) {
+          if (!allRunsValid) return;
+          let sum = 0;
+          let mask9 = 0;
+          for (let i = 0; i < run.cells.length; i++) {
+            const rc = run.cells[i];
+            const val = state.grid[rc.r][rc.c].value;
+            const bit = 1 << (val - 1);
+            if (val < 1 || val > 9 || (mask9 & bit)) {
+              allRunsValid = false;
+              return;
+            }
+            mask9 |= bit;
+            sum += val;
+          }
+          if (sum !== run.sum) {
+            allRunsValid = false;
+          }
+        });
+
+        if (!allRunsValid) return;
+
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          state.whiteCells[i].solution = state.whiteCells[i].value;
+          state.whiteCells[i].error = false;
+        }
+
         state.solved = true;
         stopTimer();
+        renderBoard();
         const modal = document.getElementById('victory-modal');
         const summary = document.getElementById('victory-summary');
         if (summary) summary.textContent = 'Completed in ' + formatTime(state.seconds);
@@ -2588,16 +3253,16 @@
         state.grid = puzzle.grid;
         state.runs = puzzle.runs;
         state.whiteCells = puzzle.whiteCells;
+        state.isUnique = Boolean(puzzle.isUnique);
+        state.pinnedChipKey = '';
         state.history = [];
         state.solved = false;
         state.focusDir = 'across';
 
-        // Recalculate board rotation based on current landscape state and new grid aspect ratio
         state.isLandscape = window.innerWidth > window.innerHeight;
-        state.isBoardRotated = computeBoardRotated(state.isLandscape, state.rows, state.cols);
+        state.isBoardRotated = computeBoardRotated(state.deviceMode, state.isLandscape, state.rows, state.cols);
         document.body.classList.toggle('landscape-mode', state.isLandscape);
 
-        // Select top-leftmost display playable cell
         let firstCell = puzzle.whiteCells[0] || null;
         if (state.isBoardRotated && puzzle.whiteCells.length > 0) {
           let bestDr = Infinity;
@@ -2621,7 +3286,7 @@
       }
 
       // =========================================================================
-      // 9. PUZZMO-STYLE CURSOR CONTROLS (LANDSCAPE SIDEBAR + PORTRAIT PILL)
+      // 9. MOBILE CURSOR TRACKPAD & FLOATING PORTRAIT PILL
       // =========================================================================
       function initCursorTrackpad() {
         const pad = document.getElementById('cursor-pad');
@@ -2758,8 +3423,6 @@
           activeId = id;
           state.isCursorPillDragging = true;
 
-          // Center the expanded 164px trackpad directly on the resting pill's coordinates
-          // so right/downward thumb drags never clip against the screen or dock edges.
           const pillRect = pill.getBoundingClientRect();
           const centerX = pillRect.width > 0 ? (pillRect.left + pillRect.width / 2) : clientX;
           const centerY = pillRect.height > 0 ? (pillRect.top + pillRect.height / 2) : clientY;
@@ -2896,14 +3559,21 @@
       }
 
       // =========================================================================
-      // 10. THEME, FONT COLORS, AUTO-ORIENTATION & PERSISTENT SETTINGS
+      // 10. DEVICE MODE (DESKTOP VS MOBILE), THEME & PERSISTENT SETTINGS
       // =========================================================================
       const SETTINGS_KEY = 'kakuro_studio_settings_v1';
       const DEFAULT_COLORS_DARK = { digit: '#60a5fa', note: '#94a3b8', clue: '#e2e8f0' };
       const DEFAULT_COLORS_LIGHT = { digit: '#1d4ed8', note: '#64748b', clue: '#f8fafc' };
 
+      function detectDefaultDeviceMode() {
+        const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const smallEdge = Math.min(window.innerWidth, window.innerHeight) < 768;
+        return (isCoarse || smallEdge) ? 'mobile' : 'desktop';
+      }
+
       const userSettings = {
         theme: 'dark',
+        deviceMode: 'auto',
         colorsDark: Object.assign({}, DEFAULT_COLORS_DARK),
         colorsLight: Object.assign({}, DEFAULT_COLORS_LIGHT),
         sizeKey: '9x17',
@@ -2949,6 +3619,25 @@
         applyCustomColors(getActivePalette());
       }
 
+      function applyDeviceModeUI(mode) {
+        const resolved = (mode === 'desktop' || mode === 'mobile') ? mode : detectDefaultDeviceMode();
+        state.deviceMode = resolved;
+        document.body.classList.toggle('mode-desktop', resolved === 'desktop');
+        document.body.classList.toggle('mode-mobile', resolved === 'mobile');
+
+        const labelText = resolved === 'desktop' ? 'Desktop' : 'Mobile';
+        const lbl1 = document.getElementById('device-mode-label');
+        const lbl2 = document.getElementById('btn-landscape-device');
+        if (lbl1) lbl1.textContent = labelText;
+        if (lbl2) lbl2.textContent = labelText;
+
+        if (resolved === 'desktop') {
+          applyInputModeUI('numpad');
+        } else {
+          applyInputModeUI(userSettings.inputMode);
+        }
+      }
+
       function applyControlsDrawerUI(isOpen) {
         state.controlsOpen = isOpen;
         const drawer = document.getElementById('controls-drawer');
@@ -2975,7 +3664,7 @@
 
       function applyInputModeUI(mode) {
         state.inputMode = mode === 'keyboard' ? 'keyboard' : 'numpad';
-        const isKeyboard = state.inputMode === 'keyboard';
+        const isKeyboard = state.inputMode === 'keyboard' && state.deviceMode === 'mobile';
         const inputLabel = document.getElementById('input-mode-label');
         if (inputLabel) inputLabel.textContent = isKeyboard ? 'Keyboard' : 'Numpad';
         if (el.numpadGrid) el.numpadGrid.classList.toggle('hidden', isKeyboard);
@@ -2998,6 +3687,9 @@
             if (parsed && typeof parsed === 'object') {
               if (parsed.theme === 'light' || parsed.theme === 'dark') {
                 userSettings.theme = parsed.theme;
+              }
+              if (parsed.deviceMode === 'desktop' || parsed.deviceMode === 'mobile' || parsed.deviceMode === 'auto') {
+                userSettings.deviceMode = parsed.deviceMode;
               }
               if (parsed.colorsDark && parsed.colorsDark.digit && parsed.colorsDark.note && parsed.colorsDark.clue) {
                 userSettings.colorsDark = Object.assign({}, DEFAULT_COLORS_DARK, parsed.colorsDark);
@@ -3033,15 +3725,15 @@
         if (diffSelect) diffSelect.value = userSettings.difficulty;
 
         applyThemeUI(userSettings.theme === 'dark');
+        applyDeviceModeUI(userSettings.deviceMode);
         applyControlsDrawerUI(userSettings.controlsOpen);
         applyHelperBarUI(userSettings.helperOpen);
-        applyInputModeUI(userSettings.inputMode);
         applyNotesModeUI(userSettings.notesMode);
       }
 
       function syncOrientation(forceRender) {
         const isLandscapeNow = window.innerWidth > window.innerHeight;
-        const nextBoardRotated = computeBoardRotated(isLandscapeNow, state.rows, state.cols);
+        const nextBoardRotated = computeBoardRotated(state.deviceMode, isLandscapeNow, state.rows, state.cols);
         const layoutChanged = state.isLandscape !== isLandscapeNow;
         const rotationChanged = state.isBoardRotated !== nextBoardRotated;
 
@@ -3059,6 +3751,15 @@
         } else {
           fitBoardToViewport();
         }
+      }
+
+      function toggleDeviceMode() {
+        const nextMode = state.deviceMode === 'desktop' ? 'mobile' : 'desktop';
+        userSettings.deviceMode = nextMode;
+        applyDeviceModeUI(nextMode);
+        saveAllSettings();
+        syncOrientation(true);
+        showToast('Switched to ' + (nextMode === 'desktop' ? 'Desktop' : 'Mobile') + ' layout');
       }
 
       function toggleNotesMode() {
@@ -3088,6 +3789,11 @@
       }
 
       function wireEvents() {
+        const btnDeviceMode = document.getElementById('btn-device-mode');
+        const btnLandscapeDevice = document.getElementById('btn-landscape-device');
+        if (btnDeviceMode) btnDeviceMode.addEventListener('click', toggleDeviceMode);
+        if (btnLandscapeDevice) btnLandscapeDevice.addEventListener('click', toggleDeviceMode);
+
         const btnCaret = document.getElementById('btn-caret');
         if (btnCaret) {
           btnCaret.addEventListener('click', function () {
@@ -3144,6 +3850,21 @@
             fitBoardToViewport();
           });
         }
+
+        // Clickable Sum Combination chips (pin/highlight in Desktop & Mobile)
+        document.addEventListener('click', function (e) {
+          const chip = e.target.closest('.combo-chip');
+          if (!chip || !chip.dataset.chipKey) return;
+          state.pinnedChipKey = state.pinnedChipKey === chip.dataset.chipKey ? '' : chip.dataset.chipKey;
+          updateSumHelper();
+        });
+
+        const btnZoomIn = document.getElementById('btn-zoom-in');
+        const btnZoomOut = document.getElementById('btn-zoom-out');
+        const btnZoomFit = document.getElementById('btn-zoom-fit');
+        if (btnZoomIn) btnZoomIn.addEventListener('click', function () { zoomAtCenter(1.18); });
+        if (btnZoomOut) btnZoomOut.addEventListener('click', function () { zoomAtCenter(0.84); });
+        if (btnZoomFit) btnZoomFit.addEventListener('click', fitBoardToViewport);
 
         const btnTheme = document.getElementById('btn-theme');
         if (btnTheme) {
@@ -3274,18 +3995,24 @@
             e.preventDefault();
             state.focusDir = state.focusDir === 'across' ? 'down' : 'across';
             renderBoard();
-          } else if (e.key === 'ArrowUp') {
+          } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
             e.preventDefault();
             moveSelectionByDisplayDelta(-1, 0);
-          } else if (e.key === 'ArrowDown') {
+          } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
             e.preventDefault();
             moveSelectionByDisplayDelta(1, 0);
-          } else if (e.key === 'ArrowLeft') {
+          } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
             e.preventDefault();
             moveSelectionByDisplayDelta(0, -1);
-          } else if (e.key === 'ArrowRight') {
+          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
             e.preventDefault();
             moveSelectionByDisplayDelta(0, 1);
+          } else if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            zoomAtCenter(1.18);
+          } else if (e.key === '-') {
+            e.preventDefault();
+            zoomAtCenter(0.84);
           } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
             e.preventDefault();
             undoMove();
@@ -3310,7 +4037,6 @@
           const inner = size - pad * 2;
           const radius = Math.round(size * 0.2);
 
-          // Background rounded tile
           ctx.fillStyle = '#0f172a';
           ctx.beginPath();
           ctx.moveTo(pad + radius, pad);
@@ -3325,7 +4051,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // Subtle border & 2x2 Kakuro grid lines
           ctx.strokeStyle = '#334155';
           ctx.lineWidth = Math.max(2, Math.round(size * 0.015));
           ctx.stroke();
@@ -3338,7 +4063,6 @@
           ctx.lineTo(pad + inner, mid);
           ctx.stroke();
 
-          // Top-left diagonal clue cell
           ctx.strokeStyle = '#64748b';
           ctx.lineWidth = Math.max(2, Math.round(size * 0.014));
           ctx.beginPath();
@@ -3346,7 +4070,6 @@
           ctx.lineTo(mid - size * 0.02, mid - size * 0.02);
           ctx.stroke();
 
-          // Clue numbers ("17" across, "9" down)
           ctx.fillStyle = '#f8fafc';
           ctx.font = '800 ' + Math.round(size * 0.135) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.textAlign = 'right';
@@ -3357,7 +4080,6 @@
           ctx.textBaseline = 'bottom';
           ctx.fillText('9', pad + size * 0.06, mid - size * 0.04);
 
-          // Highlighted playable cells with entered digits
           ctx.fillStyle = '#1e3a8a';
           ctx.fillRect(mid + 2, pad + 2, mid - pad - 4, mid - pad - 4);
 
@@ -3433,10 +4155,9 @@
             manifestLink.setAttribute('href', manifestUrl);
           }
 
-          // Register a lightweight offline Service Worker when hosted over HTTPS/localhost
           if ('serviceWorker' in navigator && isHttp) {
             const swCode = [
-              "const CACHE_NAME = 'kakuro-studio-v1';",
+              "const CACHE_NAME = 'kakuro-studio-v2';",
               "self.addEventListener('install', (e) => {",
               "  self.skipWaiting();",
               "  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', self.registration.scope]).catch(() => {})));",
@@ -3517,8 +4238,9 @@
           state.grid = fb.grid;
           state.runs = fb.runs;
           state.whiteCells = fb.whiteCells;
+          state.isUnique = Boolean(fb.isUnique);
           state.isLandscape = window.innerWidth > window.innerHeight;
-          state.isBoardRotated = computeBoardRotated(state.isLandscape, state.rows, state.cols);
+          state.isBoardRotated = computeBoardRotated(state.deviceMode, state.isLandscape, state.rows, state.cols);
           document.body.classList.toggle('landscape-mode', state.isLandscape);
           state.selected = fb.whiteCells[0] ? { r: fb.whiteCells[0].r, c: fb.whiteCells[0].c } : null;
           renderBoard();
