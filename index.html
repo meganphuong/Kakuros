@@ -33,6 +33,9 @@
       --cell-selected-ring: #2563eb;
       --cell-run: #eff6ff;
       --cell-same: #fef9c3;
+      --cell-rule-error: #ffedd5;
+      --cell-rule-error-ring: #f97316;
+      --cell-rule-error-text: #c2410c;
       --cell-error: #fee2e2;
       --cell-error-text: #dc2626;
       --grid-line: #94a3b8;
@@ -59,6 +62,9 @@
       --cell-selected-ring: #60a5fa;
       --cell-run: #172554;
       --cell-same: #292524;
+      --cell-rule-error: #431407;
+      --cell-rule-error-ring: #fb923c;
+      --cell-rule-error-text: #fdba74;
       --cell-error: #450a0a;
       --cell-error-text: #f87171;
       --grid-line: #293548;
@@ -115,7 +121,73 @@
     }
 
     body.mode-mobile.landscape-mode #main-header {
-      display: none;
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 10px 4px calc(10px + env(safe-area-inset-left, 0px));
+      min-width: 0;
+    }
+
+    body.mode-mobile.landscape-mode #main-header .brand-title,
+    body.mode-mobile.landscape-mode #main-header #btn-caret,
+    body.mode-mobile.landscape-mode #main-header #btn-colors,
+    body.mode-mobile.landscape-mode #main-header #btn-install-app {
+      display: none !important;
+    }
+
+    body.mode-mobile.landscape-mode #main-header .header-row {
+      flex: 1 1 auto;
+      min-height: 28px;
+      gap: 6px;
+    }
+
+    body.mode-mobile.landscape-mode #main-header .brand-badge {
+      width: 24px;
+      height: 24px;
+    }
+
+    body.mode-mobile.landscape-mode #main-header .stat-pill {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    body.mode-mobile.landscape-mode #main-header .device-pill {
+      padding: 3px 8px;
+      font-size: 10.5px;
+      min-height: 26px;
+    }
+
+    body.mode-mobile.landscape-mode #main-header #controls-drawer {
+      display: flex !important;
+      flex: 0 1 auto;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+      flex-wrap: nowrap;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    body.mode-mobile.landscape-mode #main-header .control-select {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 142px;
+      min-height: 28px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    body.mode-mobile.landscape-mode #main-header #btn-new-puzzle {
+      min-height: 28px;
+      padding: 3px 9px;
+      font-size: 11px;
+    }
+
+    body.mode-mobile.landscape-mode #main-header #btn-theme {
+      min-height: 28px;
+      padding: 3px 7px;
     }
 
     .header-row {
@@ -359,7 +431,7 @@
     }
 
     body.mode-mobile.landscape-mode #landscape-hud {
-      display: flex;
+      display: none;
     }
 
     #helper-body {
@@ -535,8 +607,24 @@
       z-index: 2;
     }
 
+    .k-cell.type-white.cell-rule-error {
+      background-color: var(--cell-rule-error);
+      box-shadow: inset 0 0 0 2px var(--cell-rule-error-ring);
+    }
+
+    .k-cell.type-white.cell-rule-error .cell-digit {
+      color: var(--cell-rule-error-text);
+    }
+
+    .k-cell.type-white.cell-check-error,
     .k-cell.type-white.is-error {
       background-color: var(--cell-error);
+      box-shadow: inset 0 0 0 2px var(--cell-error-text);
+    }
+
+    .k-cell.type-white.is-selected.cell-rule-error,
+    .k-cell.type-white.is-selected.cell-check-error {
+      box-shadow: inset 0 0 0 2.5px var(--cell-selected-ring);
     }
 
     .cell-digit {
@@ -547,6 +635,7 @@
       pointer-events: none;
     }
 
+    .k-cell.type-white.cell-check-error .cell-digit,
     .k-cell.type-white.is-error .cell-digit {
       color: var(--cell-error-text);
     }
@@ -902,8 +991,9 @@
     body.mode-mobile.landscape-mode #app {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 208px;
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
       grid-template-areas:
+        "header dock"
         "helper dock"
         "board  dock";
     }
@@ -911,6 +1001,7 @@
     body.mode-mobile.landscape-mode #helper-bar {
       grid-area: helper;
       min-width: 0;
+      padding: 4px 10px 4px calc(10px + env(safe-area-inset-left, 0px));
     }
 
     body.mode-mobile.landscape-mode #board-viewport {
@@ -1835,7 +1926,8 @@
                 solution: 0,
                 value: 0,
                 notes: new Set(),
-                error: false,
+                ruleError: false,
+                checkError: false,
                 acrossRunId: null,
                 downRunId: null
               };
@@ -2654,7 +2746,8 @@
               if (inRun) div.classList.add('in-run');
               if (sameDigit) div.classList.add('same-digit');
               if (isSelected) div.classList.add('is-selected');
-              if (cell.error) div.classList.add('is-error');
+              if (cell.ruleError) div.classList.add('cell-rule-error');
+              if (cell.checkError) div.classList.add('cell-check-error');
 
               if (cell.value > 0) {
                 const sp = document.createElement('span');
@@ -2998,18 +3091,410 @@
         if (num === 0) {
           cell.value = 0;
           cell.notes.clear();
-          cell.error = false;
+          cell.checkError = false;
         } else if (state.notesMode) {
           cell.value = 0;
-          cell.error = false;
+          cell.checkError = false;
           if (cell.notes.has(num)) cell.notes.delete(num);
           else cell.notes.add(num);
         } else {
           cell.value = num;
           cell.notes.clear();
-          cell.error = false;
+          cell.checkError = false;
           prunePeerNotes(r, c, num);
           advanceWithinRun();
+        }
+
+        updateLiveRuleErrors();
+        renderBoard();
+        checkVictoryCondition();
+      }
+
+      function undoMove() {
+        if (state.history.length === 0) {
+          showToast('Nothing to undo');
+          return;
+        }
+        const last = state.history.pop();
+        const cell = state.grid[last.r][last.c];
+        cell.value = last.prevValue;
+        cell.notes = new Set(last.prevNotes);
+        cell.checkError = false;
+        state.selected = { r: last.r, c: last.c };
+        updateLiveRuleErrors();
+        renderBoard();
+      }
+
+      function updateLiveRuleErrors() {
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          state.whiteCells[i].ruleError = false;
+        }
+
+        state.runs.forEach(function (run) {
+          const seenByDigit = new Map();
+          let enteredSum = 0;
+          let emptyCount = 0;
+          let usedMask9 = 0;
+          const enteredCells = [];
+
+          for (let i = 0; i < run.cells.length; i++) {
+            const rc = run.cells[i];
+            const cell = state.grid[rc.r][rc.c];
+            const val = cell.value;
+            if (val > 0) {
+              enteredCells.push(cell);
+              enteredSum += val;
+              usedMask9 |= (1 << (val - 1));
+              if (!seenByDigit.has(val)) {
+                seenByDigit.set(val, [cell]);
+              } else {
+                seenByDigit.get(val).push(cell);
+              }
+            } else {
+              emptyCount++;
+            }
+          }
+
+          // 1. Flag duplicate digits within the same Across or Down run
+          seenByDigit.forEach(function (cellsWithDigit) {
+            if (cellsWithDigit.length > 1) {
+              for (let j = 0; j < cellsWithDigit.length; j++) {
+                cellsWithDigit[j].ruleError = true;
+              }
+            }
+          });
+
+          // 2. Flag runs exceeding clue sum or failing exact sum when full
+          if (enteredCells.length > 0) {
+            if (enteredSum > run.sum) {
+              for (let j = 0; j < enteredCells.length; j++) {
+                enteredCells[j].ruleError = true;
+              }
+            } else if (emptyCount === 0 && enteredSum !== run.sum) {
+              for (let j = 0; j < enteredCells.length; j++) {
+                enteredCells[j].ruleError = true;
+              }
+            }
+          }
+        });
+      }
+
+      function canExtendUserEntriesToValidSolution() {
+        const whiteCells = state.whiteCells;
+        const n = whiteCells.length;
+        if (n === 0) return null;
+
+        const runList = Array.from(state.runs.values());
+        const numRuns = runList.length;
+        const runIdToIndex = new Map();
+        const runTargetSum = new Int16Array(numRuns);
+        const runLength = new Int8Array(numRuns);
+        const runUsedMask = new Int16Array(numRuns);
+        const runPartialSum = new Int16Array(numRuns);
+        const runFilledCount = new Int8Array(numRuns);
+
+        for (let rIdx = 0; rIdx < numRuns; rIdx++) {
+          const run = runList[rIdx];
+          runIdToIndex.set(run.id, rIdx);
+          runTargetSum[rIdx] = run.sum;
+          runLength[rIdx] = run.cells.length;
+        }
+
+        const cellAcrossIdx = new Int16Array(n);
+        const cellDownIdx = new Int16Array(n);
+        const cellIndexMap = new Map();
+        const assigned = new Int8Array(n);
+        let filledCount = 0;
+
+        for (let i = 0; i < n; i++) {
+          const wc = whiteCells[i];
+          const aIdx = runIdToIndex.get(wc.acrossRunId);
+          const dIdx = runIdToIndex.get(wc.downRunId);
+          cellAcrossIdx[i] = aIdx;
+          cellDownIdx[i] = dIdx;
+          cellIndexMap.set(wc.r + ',' + wc.c, i);
+
+          if (wc.value > 0) {
+            const bit = 1 << (wc.value - 1);
+            if ((runUsedMask[aIdx] & bit) || (runUsedMask[dIdx] & bit)) {
+              return null;
+            }
+            assigned[i] = wc.value;
+            filledCount++;
+            runUsedMask[aIdx] |= bit;
+            runPartialSum[aIdx] += wc.value;
+            runFilledCount[aIdx]++;
+            runUsedMask[dIdx] |= bit;
+            runPartialSum[dIdx] += wc.value;
+            runFilledCount[dIdx]++;
+          }
+        }
+
+        function canRunComplete(rIdx) {
+          const remLen = runLength[rIdx] - runFilledCount[rIdx];
+          const remSum = runTargetSum[rIdx] - runPartialSum[rIdx];
+          if (remLen === 0) return remSum === 0;
+          if (remSum <= 0) return false;
+          const availMask = (~runUsedMask[rIdx]) & 0x1ff;
+          const bounds = getRemainingSumBounds(availMask, remLen);
+          if (!bounds) return false;
+          return remSum >= bounds.min && remSum <= bounds.max;
+        }
+
+        for (let rIdx = 0; rIdx < numRuns; rIdx++) {
+          if (!canRunComplete(rIdx)) return null;
+        }
+
+        function getValidDomainMask(cellIdx) {
+          const aIdx = cellAcrossIdx[cellIdx];
+          const dIdx = cellDownIdx[cellIdx];
+          const avail = (~(runUsedMask[aIdx] | runUsedMask[dIdx])) & 0x1ff;
+          if (avail === 0) return 0;
+
+          const aRemLen = runLength[aIdx] - runFilledCount[aIdx] - 1;
+          const aRemTarget = runTargetSum[aIdx] - runPartialSum[aIdx];
+          const dRemLen = runLength[dIdx] - runFilledCount[dIdx] - 1;
+          const dRemTarget = runTargetSum[dIdx] - runPartialSum[dIdx];
+
+          let validMask = 0;
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            if (!(avail & bit)) continue;
+
+            const aNextRem = aRemTarget - d;
+            if (aRemLen === 0) {
+              if (aNextRem !== 0) continue;
+            } else {
+              if (aNextRem <= 0) continue;
+              const aNextAvail = (~(runUsedMask[aIdx] | bit)) & 0x1ff;
+              const aBounds = getRemainingSumBounds(aNextAvail, aRemLen);
+              if (!aBounds || aNextRem < aBounds.min || aNextRem > aBounds.max) continue;
+            }
+
+            const dNextRem = dRemTarget - d;
+            if (dRemLen === 0) {
+              if (dNextRem !== 0) continue;
+            } else {
+              if (dNextRem <= 0) continue;
+              const dNextAvail = (~(runUsedMask[dIdx] | bit)) & 0x1ff;
+              const dBounds = getRemainingSumBounds(dNextAvail, dRemLen);
+              if (!dBounds || dNextRem < dBounds.min || dNextRem > dBounds.max) continue;
+            }
+
+            validMask |= bit;
+          }
+          return validMask;
+        }
+
+        let nodes = 0;
+        const deadline = performance.now() + 85;
+        let foundSolution = null;
+
+        function dfs(currentFilled) {
+          if (foundSolution) return true;
+          if ((++nodes & 63) === 0 && performance.now() > deadline) return false;
+          if (currentFilled === n) {
+            foundSolution = Int8Array.from(assigned);
+            return true;
+          }
+
+          let bestIdx = -1;
+          let bestMask = 0;
+          let bestCount = 10;
+
+          for (let i = 0; i < n; i++) {
+            if (assigned[i] !== 0) continue;
+            const domMask = getValidDomainMask(i);
+            if (domMask === 0) return false;
+            const cnt = POPCOUNT_512[domMask];
+            if (cnt < bestCount) {
+              bestCount = cnt;
+              bestIdx = i;
+              bestMask = domMask;
+              if (cnt === 1) break;
+            }
+          }
+
+          const aIdx = cellAcrossIdx[bestIdx];
+          const dIdx = cellDownIdx[bestIdx];
+
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            if (!(bestMask & bit)) continue;
+
+            assigned[bestIdx] = d;
+            runUsedMask[aIdx] |= bit;
+            runPartialSum[aIdx] += d;
+            runFilledCount[aIdx]++;
+            runUsedMask[dIdx] |= bit;
+            runPartialSum[dIdx] += d;
+            runFilledCount[dIdx]++;
+
+            if (canRunComplete(aIdx) && canRunComplete(dIdx) && dfs(currentFilled + 1)) {
+              return true;
+            }
+
+            assigned[bestIdx] = 0;
+            runUsedMask[aIdx] &= ~bit;
+            runPartialSum[aIdx] -= d;
+            runFilledCount[aIdx]--;
+            runUsedMask[dIdx] &= ~bit;
+            runPartialSum[dIdx] -= d;
+            runFilledCount[dIdx]--;
+          }
+
+          return false;
+        }
+
+        dfs(filledCount);
+        return foundSolution;
+      }
+
+      function checkBoard() {
+        updateLiveRuleErrors();
+
+        let enteredCount = 0;
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          state.whiteCells[i].checkError = false;
+          if (state.whiteCells[i].value > 0) enteredCount++;
+        }
+
+        if (enteredCount === 0) {
+          renderBoard();
+          showToast('Enter some digits first to check');
+          return;
+        }
+
+        let matchesStoredSolution = true;
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          const cell = state.whiteCells[i];
+          if (cell.value > 0 && cell.value !== cell.solution) {
+            matchesStoredSolution = false;
+            break;
+          }
+        }
+
+        // If on a non-unique large grid and the user took a valid alternate branch, adopt it
+        if (!matchesStoredSolution && !state.isUnique) {
+          const validExtension = canExtendUserEntriesToValidSolution();
+          if (validExtension) {
+            for (let i = 0; i < state.whiteCells.length; i++) {
+              state.whiteCells[i].solution = validExtension[i];
+            }
+            matchesStoredSolution = true;
+          }
+        }
+
+        let wrongCount = 0;
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          const cell = state.whiteCells[i];
+          if (cell.value > 0 && cell.value !== cell.solution) {
+            cell.checkError = true;
+            wrongCount++;
+          }
+        }
+
+        renderBoard();
+        if (wrongCount === 0) {
+          showToast('All ' + enteredCount + ' entered digit' + (enteredCount === 1 ? ' is' : 's are') + ' right!');
+        } else {
+          showToast(wrongCount + ' entered cell' + (wrongCount === 1 ? ' does' : 's do') + ' not match the solution.');
+        }
+      }
+
+      function useHint() {
+        if (state.solved) return;
+        let target = null;
+        if (state.selected) {
+          const sel = state.grid[state.selected.r][state.selected.c];
+          if (sel && sel.type === 'white' && sel.value !== sel.solution) {
+            target = sel;
+          }
+        }
+        if (!target) {
+          for (let i = 0; i < state.whiteCells.length; i++) {
+            const wc = state.whiteCells[i];
+            if (wc.value !== wc.solution) {
+              target = wc;
+              break;
+            }
+          }
+        }
+        if (!target) return;
+
+        state.selected = { r: target.r, c: target.c };
+        target.value = target.solution;
+        target.notes.clear();
+        target.checkError = false;
+        prunePeerNotes(target.r, target.c, target.solution);
+        updateLiveRuleErrors();
+        renderBoard();
+        ensureSelectedCellVisible();
+        checkVictoryCondition();
+      }
+
+      function clearBoard() {
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          const wc = state.whiteCells[i];
+          wc.value = 0;
+          wc.notes.clear();
+          wc.ruleError = false;
+          wc.checkError = false;
+        }
+        state.history = [];
+        state.solved = false;
+        renderBoard();
+        showToast('Board cleared');
+      }
+
+      function solveBoard() {
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          const wc = state.whiteCells[i];
+          wc.value = wc.solution;
+          wc.notes.clear();
+          wc.ruleError = false;
+          wc.checkError = false;
+        }
+        state.solved = true;
+        stopTimer();
+        renderBoard();
+        showToast('Puzzle solved');
+      }
+
+      function checkVictoryCondition() {
+        if (state.whiteCells.length === 0) return;
+
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          if (state.whiteCells[i].value === 0) return;
+        }
+
+        let allRunsValid = true;
+        state.runs.forEach(function (run) {
+          if (!allRunsValid) return;
+          let sum = 0;
+          let mask9 = 0;
+          for (let i = 0; i < run.cells.length; i++) {
+            const rc = run.cells[i];
+            const val = state.grid[rc.r][rc.c].value;
+            const bit = 1 << (val - 1);
+            if (val < 1 || val > 9 || (mask9 & bit)) {
+              allRunsValid = false;
+              return;
+            }
+            mask9 |= bit;
+            sum += val;
+          }
+          if (sum !== run.sum) {
+            allRunsValid = false;
+          }
+        });
+
+        if (!allRunsValid) return;
+
+        for (let i = 0; i < state.whiteCells.length; i++) {
+          state.whiteCells[i].solution = state.whiteCells[i].value;
+          state.whiteCells[i].ruleError = false;
+          state.whiteCells[i].checkError = false;
         }
 
         renderBoard();
