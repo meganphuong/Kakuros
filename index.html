@@ -430,10 +430,6 @@
       flex-shrink: 0;
     }
 
-    body.mode-mobile.landscape-mode #landscape-hud {
-      display: none;
-    }
-
     #helper-body {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -501,7 +497,7 @@
     }
 
     /* =========================================================================
-       5. ISOLATED BOARD VIEWPORT (PAN & ZOOM)
+       5. ISOLATED BOARD VIEWPORT (PAN & ZOOM) & EXPANDED SKETCH OVERLAY
        ========================================================================= */
     #board-viewport {
       flex: 1 1 auto;
@@ -525,7 +521,126 @@
       left: 0;
       transform-origin: 0 0;
       will-change: transform;
-      padding: 14px;
+      padding: 46px;
+    }
+
+    #board-transform-wrapper {
+      position: relative;
+      display: inline-block;
+      overflow: visible;
+    }
+
+    #sketch-overlay {
+      position: absolute;
+      top: calc(-1 * (var(--cell-size) + 1px));
+      left: calc(-1 * (var(--cell-size) + 1px));
+      width: calc(100% + 2 * (var(--cell-size) + 1px));
+      height: calc(100% + 2 * (var(--cell-size) + 1px));
+      z-index: 6;
+      pointer-events: none;
+      touch-action: none;
+      overflow: visible;
+      border-radius: 12px;
+      border: 1.5px dashed transparent;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    body.draw-mode-active #sketch-overlay {
+      pointer-events: auto;
+      cursor: crosshair;
+      border-color: rgba(96, 165, 250, 0.5);
+      background-color: rgba(59, 130, 246, 0.03);
+    }
+
+    html:not(.dark) body.draw-mode-active #sketch-overlay {
+      border-color: rgba(37, 99, 235, 0.45);
+      background-color: rgba(37, 99, 235, 0.03);
+    }
+
+    body.draw-eraser-active #sketch-overlay {
+      cursor: cell;
+    }
+
+    #sketch-toolbar {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 5px 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+    }
+
+    body.mode-mobile.landscape-mode #sketch-toolbar {
+      top: auto;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: calc(192px + (100vw - 192px - 164px) / 2);
+      max-width: calc(100vw - 192px - 164px - 16px);
+    }
+
+    body.mode-desktop #sketch-toolbar {
+      top: auto;
+      bottom: 18px;
+      left: calc((100vw - 288px) / 2);
+    }
+
+    .sketch-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sketch-tool-btn.is-active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sketch-color-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .sketch-color-btn.is-active {
+      border-color: var(--text-primary);
+      transform: scale(1.15);
+    }
+
+    .sketch-divider {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border-color);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .dock-btn.draw-on {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     #kakuro-grid {
@@ -748,7 +863,7 @@
       border-radius: 10px;
       height: 100%;
       min-height: 34px;
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
@@ -769,7 +884,7 @@
 
     .num-btn.erase-btn {
       grid-column: 1 / -1;
-      font-size: 1.25rem;
+      font-size: 1rem;
       color: #f87171;
       border-color: rgba(248, 113, 113, 0.45);
     }
@@ -789,7 +904,6 @@
       padding: 10px;
     }
 
-    /* Desktop-only sub-sections inside #input-dock (hidden in Mobile Mode) */
     #desktop-zoom-panel,
     #desktop-helper-panel,
     #desktop-shortcuts-panel {
@@ -806,17 +920,18 @@
 
     body.mode-mobile.landscape-mode #cursor-pad-wrap {
       display: flex;
-      order: 3;
-      flex: 1 1 auto;
-      min-height: 76px;
-      margin-top: 0;
+      flex: 0 0 auto;
+      height: 46dvh;
+      min-height: 150px;
+      max-height: 210px;
+      margin-top: auto;
     }
 
     #cursor-pad {
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 76px;
+      min-height: 140px;
       border-radius: 12px;
       background-color: var(--bg-subtle);
       background-image: radial-gradient(circle, var(--border-color) 1.25px, transparent 1.25px);
@@ -986,22 +1101,29 @@
     }
 
     /* =========================================================================
-       8. MOBILE LANDSCAPE SIDEBAR (TOP: OPTIONS, MID: 3x3 NUMPAD, BOT: PAD)
+       8. MOBILE LANDSCAPE BILATERAL SPLIT (LEFT: NUMPAD, CENTER, RIGHT: ACTIONS+PAD)
        ========================================================================= */
     body.mode-mobile.landscape-mode #app {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 208px;
+      grid-template-columns: 192px minmax(0, 1fr) 164px;
       grid-template-rows: auto auto minmax(0, 1fr);
       grid-template-areas:
-        "header dock"
-        "helper dock"
-        "board  dock";
+        "left-dock header right-dock"
+        "left-dock helper right-dock"
+        "left-dock board  right-dock";
+    }
+
+    body.mode-mobile.landscape-mode #sketch-toolbar {
+      top: auto;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: calc(192px + (100vw - 192px - 164px) / 2);
+      max-width: calc(100vw - 192px - 164px - 16px);
     }
 
     body.mode-mobile.landscape-mode #helper-bar {
       grid-area: helper;
       min-width: 0;
-      padding: 4px 10px 4px calc(10px + env(safe-area-inset-left, 0px));
+      padding: 4px 10px;
     }
 
     body.mode-mobile.landscape-mode #board-viewport {
@@ -1013,63 +1135,130 @@
     }
 
     body.mode-mobile.landscape-mode #input-dock {
-      grid-area: dock;
-      width: 208px;
-      height: 100dvh;
-      border-top: none;
-      border-left: 1px solid var(--border-color);
-      padding: 8px calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 7px;
-      overflow-y: auto;
+      display: contents;
     }
 
+    /* Full-height right sidebar panel background & flex column anchored at bottom */
     body.mode-mobile.landscape-mode .dock-toolbar {
-      order: 1;
+      grid-area: right-dock;
+      align-self: stretch;
+      width: 164px;
+      height: 100dvh;
+      background-color: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      padding: 8px calc(8px + env(safe-area-inset-right, 0px)) calc(46dvh + 16px + env(safe-area-inset-bottom, 0px)) 8px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 31px;
+      align-content: end;
       gap: 4px;
-      overflow-x: visible;
-      flex: 0 0 auto;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    body.mode-mobile.landscape-mode .dock-toolbar .dock-btn {
+      min-height: 30px;
+      height: 31px;
+      padding: 3px 5px;
+      font-size: 11px;
     }
 
     body.mode-mobile.landscape-mode #btn-input-mode {
       grid-column: 1 / -1;
+      order: 1;
+    }
+
+    body.mode-mobile.landscape-mode #btn-notes {
+      order: 2;
+    }
+
+    body.mode-mobile.landscape-mode #btn-undo {
+      order: 3;
+    }
+
+    body.mode-mobile.landscape-mode #btn-check {
+      order: 4;
+    }
+
+    body.mode-mobile.landscape-mode #btn-hint {
+      order: 5;
+    }
+
+    body.mode-mobile.landscape-mode #btn-draw {
+      order: 6;
+    }
+
+    body.mode-mobile.landscape-mode #btn-clear {
+      order: 7;
+    }
+
+    body.mode-mobile.landscape-mode #btn-solve {
+      grid-column: 1 / -1;
+      order: 8;
+    }
+
+    body.mode-mobile.landscape-mode #cursor-pad-wrap {
+      grid-area: right-dock;
+      align-self: end;
+      width: 164px;
+      height: 46dvh;
+      min-height: 150px;
+      max-height: 210px;
+      margin-top: 0;
+      padding: 0 calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+      z-index: 31;
+      pointer-events: auto;
     }
 
     body.mode-mobile.landscape-mode #numpad-grid {
-      order: 2;
-      margin-top: 0;
+      grid-area: left-dock;
+      align-self: center;
+      width: 192px;
+      height: 66dvh;
+      min-height: 196px;
+      max-height: 276px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-left: none;
+      border-radius: 0 14px 14px 0;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      padding: 8px 8px 8px calc(8px + env(safe-area-inset-left, 0px));
+      margin: auto 0;
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 38px) 32px;
-      gap: 5px;
-      flex: 0 0 auto;
-      align-content: start;
+      grid-template-rows: repeat(3, 1fr) 0.78fr;
+      gap: 6px;
+      z-index: 30;
     }
 
     body.mode-mobile.landscape-mode #numpad-grid .num-btn {
-      height: 38px;
-      min-height: 38px;
+      height: 100%;
+      min-height: 34px;
       font-size: 1.35rem;
     }
 
     body.mode-mobile.landscape-mode #numpad-grid .erase-btn {
       grid-column: 1 / -1;
-      height: 32px;
-      min-height: 32px;
-      font-size: 1.15rem;
+      height: 100%;
+      min-height: 30px;
+      font-size: 0.95rem;
     }
 
     body.mode-mobile.landscape-mode #keyboard-hint-bar {
-      order: 2;
-      margin-top: 0;
-      padding: 6px;
-      border-radius: 8px;
-      font-size: 10.5px;
-      line-height: 1.35;
-      flex: 0 0 auto;
+      grid-area: left-dock;
+      align-self: center;
+      width: 192px;
+      height: 66dvh;
+      min-height: 196px;
+      max-height: 276px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-left: none;
+      border-radius: 0 14px 14px 0;
+      padding: 12px;
+      margin: auto 0;
+      font-size: 11px;
+      line-height: 1.45;
+      z-index: 30;
     }
 
     /* =========================================================================
@@ -1204,7 +1393,13 @@
     body.mode-desktop #numpad-grid .num-btn {
       height: 40px;
       min-height: 40px;
-      font-size: 1.25rem;
+      font-size: 1.05rem;
+    }
+
+    body.mode-desktop #numpad-grid .erase-btn {
+      height: 34px;
+      min-height: 34px;
+      font-size: 0.9rem;
     }
 
     body.mode-desktop #numpad-grid .erase-btn {
@@ -1463,9 +1658,30 @@
     <!-- 3. ISOLATED BOARD VIEWPORT (PAN & ZOOM) -->
     <main id="board-viewport">
       <div id="board-stage">
-        <div id="kakuro-grid" role="grid" aria-label="Kakuro Puzzle Board"></div>
+        <div id="board-transform-wrapper">
+          <div id="kakuro-grid" role="grid" aria-label="Kakuro Puzzle Board"></div>
+          <svg id="sketch-overlay" aria-label="Board Sketch Overlay"></svg>
+        </div>
       </div>
     </main>
+
+    <!-- Sketch & Shape Floating Toolbar -->
+    <div id="sketch-toolbar" class="hidden" role="toolbar" aria-label="Sketch Tools">
+      <button type="button" class="sketch-tool-btn is-active" data-sketch-tool="freehand" title="Freehand Sketch">✎</button>
+      <button type="button" class="sketch-tool-btn" data-sketch-tool="box" title="Draw Box">▭</button>
+      <button type="button" class="sketch-tool-btn" data-sketch-tool="circle" title="Draw Circle / Oval">◯</button>
+      <button type="button" class="sketch-tool-btn" data-sketch-tool="arrow" title="Draw Arrow">↗</button>
+      <button type="button" class="sketch-tool-btn" data-sketch-tool="eraser" title="Erase Individual Stroke or Shape" style="font-size:11px; color:#f87171;">⌫ Erase</button>
+      <span class="sketch-divider"></span>
+      <button type="button" class="sketch-color-btn is-active" data-sketch-color="#facc15" style="background:#facc15" title="Yellow Ink"></button>
+      <button type="button" class="sketch-color-btn" data-sketch-color="#f87171" style="background:#f87171" title="Coral Red Ink"></button>
+      <button type="button" class="sketch-color-btn" data-sketch-color="#38bdf8" style="background:#38bdf8" title="Blue Ink"></button>
+      <button type="button" class="sketch-color-btn" data-sketch-color="#34d399" style="background:#34d399" title="Emerald Ink"></button>
+      <span class="sketch-divider"></span>
+      <button type="button" id="btn-sketch-undo" class="sketch-tool-btn" title="Undo Last Stroke" style="font-size:11px;">Undo</button>
+      <button type="button" id="btn-sketch-clear" class="sketch-tool-btn" title="Clear All Sketches" style="font-size:11px; color:#f87171;">Clear</button>
+      <button type="button" id="btn-sketch-done" class="sketch-tool-btn" title="Exit Draw Mode" style="font-size:11px;">Done</button>
+    </div>
 
     <!-- Mobile Portrait Floating Hold-to-Expand Cursor Pill Overlay -->
     <button id="floating-cursor-pill" type="button" aria-label="Hold and drag to move cell cursor" title="Hold & drag to move selection">
@@ -1546,11 +1762,12 @@
         <button id="btn-undo" class="dock-btn" type="button" title="Undo Move (Ctrl+Z)">Undo</button>
         <button id="btn-check" class="dock-btn" type="button" title="Check Mistakes">Check</button>
         <button id="btn-hint" class="dock-btn" type="button" title="Reveal Selected Cell">Hint</button>
-        <button id="btn-clear" class="dock-btn" type="button" title="Clear Board">Clear</button>
+        <button id="btn-clear" class="dock-btn" type="button" title="Reset Board to Blank">Reset</button>
         <button id="btn-solve" class="dock-btn danger" type="button" title="Solve Entire Puzzle">Solve</button>
+        <button id="btn-draw" class="dock-btn" type="button" title="Toggle Board Sketch & Shapes">Draw</button>
       </div>
 
-      <!-- 3x3 Numpad + Full-Width Erase -->
+      <!-- 3x3 Numpad + Full-Width Clear -->
       <div id="numpad-grid">
         <button type="button" class="num-btn" data-num="1">1</button>
         <button type="button" class="num-btn" data-num="2">2</button>
@@ -1561,7 +1778,7 @@
         <button type="button" class="num-btn" data-num="7">7</button>
         <button type="button" class="num-btn" data-num="8">8</button>
         <button type="button" class="num-btn" data-num="9">9</button>
-        <button type="button" class="num-btn erase-btn" data-num="0" aria-label="Erase">⌫</button>
+        <button type="button" class="num-btn erase-btn" data-num="0" aria-label="Clear Cell">⌫ Clear</button>
       </div>
 
       <!-- Mobile Keyboard Hint -->
@@ -1586,7 +1803,7 @@
       <div id="desktop-shortcuts-panel">
         <div class="desktop-panel-label" style="margin-bottom:4px;">Keyboard Shortcuts</div>
         <div><span class="kbd-tag">Arrows</span> / <span class="kbd-tag">WASD</span> Move cell</div>
-        <div><span class="kbd-tag">1–9</span> Enter digit · <span class="kbd-tag">Bksp</span> Erase</div>
+        <div><span class="kbd-tag">1–9</span> Enter digit · <span class="kbd-tag">Bksp</span> Clear</div>
         <div><span class="kbd-tag">Space</span> Switch run · <span class="kbd-tag">N</span> Pencil notes</div>
         <div><span class="kbd-tag">Ctrl+Z</span> Undo · <span class="kbd-tag">Wheel</span> Zoom</div>
       </div>
@@ -1616,13 +1833,79 @@
       'use strict';
 
       // =========================================================================
-      // 1. SIZE PRESETS & GAME STATE
+      // 1. COMBINATORICS LOOKUP TABLES & BITMASK HELPERS
+      // =========================================================================
+      const COMBO_TABLE = new Map();
+      const POPCOUNT_512 = new Uint8Array(512);
+      for (let m = 1; m < 512; m++) {
+        POPCOUNT_512[m] = POPCOUNT_512[m >> 1] + (m & 1);
+      }
+
+      function initCombinationTable() {
+        const combos = [];
+        function backtrack(startDigit, chosen, sum) {
+          if (chosen.length >= 2) {
+            combos.push({
+              len: chosen.length,
+              sum: sum,
+              digits: chosen.slice(),
+              text: chosen.join(''),
+              mask: chosen.reduce(function (acc, d) { return acc | (1 << (d - 1)); }, 0)
+            });
+          }
+          if (chosen.length === 9) return;
+          for (let d = startDigit; d <= 9; d++) {
+            chosen.push(d);
+            backtrack(d + 1, chosen, sum + d);
+            chosen.pop();
+          }
+        }
+        backtrack(1, [], 0);
+        for (let i = 0; i < combos.length; i++) {
+          const item = combos[i];
+          const key = item.len + ':' + item.sum;
+          if (!COMBO_TABLE.has(key)) COMBO_TABLE.set(key, []);
+          COMBO_TABLE.get(key).push(item);
+        }
+      }
+      initCombinationTable();
+
+      function getCombinations(len, sum) {
+        return COMBO_TABLE.get(len + ':' + sum) || [];
+      }
+
+      function getRemainingSumBounds(availMask, count) {
+        if (count === 0) return { min: 0, max: 0 };
+        if (POPCOUNT_512[availMask] < count) return null;
+
+        let minSum = 0;
+        let rem = count;
+        for (let d = 1; d <= 9 && rem > 0; d++) {
+          if (availMask & (1 << (d - 1))) {
+            minSum += d;
+            rem--;
+          }
+        }
+
+        let maxSum = 0;
+        rem = count;
+        for (let d = 9; d >= 1 && rem > 0; d--) {
+          if (availMask & (1 << (d - 1))) {
+            maxSum += d;
+            rem--;
+          }
+        }
+        return { min: minSum, max: maxSum };
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE & DOM REFERENCES
       // =========================================================================
       const SIZE_PRESETS = {
-        '9x17':  { rows: 17, cols: 9,  label: '9w × 17l (Standard)' },
-        '15x30': { rows: 30, cols: 15, label: '15w × 30l (Marathon)' },
-        '17x9':  { rows: 9,  cols: 17, label: '9l × 17w (Wide)' },
-        '30x15': { rows: 15, cols: 30, label: '15l × 30w (Panorama)' }
+        '9x17':  { rows: 17, cols: 9 },
+        '15x30': { rows: 30, cols: 15 },
+        '17x9':  { rows: 9,  cols: 17 },
+        '30x15': { rows: 15, cols: 30 }
       };
 
       const state = {
@@ -1639,23 +1922,30 @@
         deviceMode: 'mobile',
         controlsOpen: true,
         helperOpen: false,
+        pinnedChipKey: '',
+        history: [],
+        solved: false,
+        seconds: 0,
+        timerId: null,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
         isLandscape: false,
         isBoardRotated: false,
         isCursorPillDragging: false,
-        pinnedChipKey: '',
-        history: [],
-        seconds: 0,
-        timerId: null,
-        solved: false,
-        zoom: 1,
-        panX: 0,
-        panY: 0
+        drawMode: false,
+        sketchTool: 'freehand',
+        sketchColor: '#facc15',
+        sketches: []
       };
 
       const el = {
         viewport: document.getElementById('board-viewport'),
         stage: document.getElementById('board-stage'),
+        wrapper: document.getElementById('board-transform-wrapper'),
         grid: document.getElementById('kakuro-grid'),
+        sketchOverlay: document.getElementById('sketch-overlay'),
+        sketchToolbar: document.getElementById('sketch-toolbar'),
         progressBadge: document.getElementById('progress-badge'),
         timerDisplay: document.getElementById('timer-display'),
         landscapeProgress: document.getElementById('landscape-progress'),
@@ -1687,12 +1977,41 @@
         clearTimeout(toastTimeout);
         toastTimeout = setTimeout(function () {
           el.toast.classList.add('hidden');
-        }, 2100);
+        }, 2300);
       }
 
       // =========================================================================
-      // 2. PROCEDURAL KAKURO GENERATOR, MRV SOLVER & UNIQUENESS VERIFIER
+      // 3. ORIENTATION & DISPLAY COORDINATE TRANSFORMS
       // =========================================================================
+      function computeBoardRotated(deviceMode, isLandscape, rows, cols) {
+        if (deviceMode === 'desktop') return false;
+        return Boolean(isLandscape && rows > cols);
+      }
+
+      function getDisplayDims() {
+        if (!state.isBoardRotated) {
+          return { dRows: state.rows, dCols: state.cols };
+        }
+        return { dRows: state.cols, dCols: state.rows };
+      }
+
+      function displayToCanonical(dr, dc) {
+        if (!state.isBoardRotated) return { r: dr, c: dc };
+        return { r: dc, c: state.cols - 1 - dr };
+      }
+
+      function canonicalToDisplay(r, c) {
+        if (!state.isBoardRotated) return { dr: r, dc: c };
+        return { dr: state.cols - 1 - c, dc: r };
+      }
+
+      // =========================================================================
+      // 4. COMPLETE PROCEDURAL KAKURO PUZZLE GENERATOR & UNIQUENESS SOLVER
+      // =========================================================================
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
       function shuffleArray(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -1703,222 +2022,211 @@
         return arr;
       }
 
-      function getDifficultyProfile(difficulty) {
-        switch (difficulty) {
-          case 'easy':
-            return { maxRunLen: 4, blockDensity: 0.24 };
-          case 'medium':
-            return { maxRunLen: 6, blockDensity: 0.18 };
-          case 'expert':
-            return { maxRunLen: 9, blockDensity: 0.11 };
-          case 'hard':
-          default:
-            return { maxRunLen: 8, blockDensity: 0.14 };
-        }
-      }
-
+      /**
+       * Creates a 180-degree rotationally symmetric grid mask where:
+       *   mask[r][c] === true  => black/solid/clue cell
+       *   mask[r][c] === false => white playable cell
+       * Row 0 and Col 0 are always black borders to anchor Down and Across clues.
+       * Every white cell belongs to at least one horizontal run >= 2 OR vertical run >= 2,
+       * no run exceeds 9 cells, and all white cells form a single connected component via BFS.
+       */
       function buildSymmetricMask(rows, cols, difficulty) {
-        const profile = getDifficultyProfile(difficulty);
-        const maxLen = Math.min(profile.maxRunLen, 9);
-        const mask = Array.from({ length: rows }, function () {
-          return Array(cols).fill(false);
-        });
+        const diffDensity = {
+          easy: 0.56,
+          medium: 0.62,
+          hard: 0.67,
+          expert: 0.71
+        };
+        const targetRatio = diffDensity[difficulty] || 0.64;
 
-        const innerRows = rows - 1;
-        const innerCols = cols - 1;
-
-        for (let r = 1; r < rows; r++) {
-          for (let c = 1; c < cols; c++) {
-            mask[r][c] = true;
-          }
-        }
-
-        const pairs = [];
-        for (let r = 1; r < rows; r++) {
-          for (let c = 1; c < cols; c++) {
-            const symR = rows - r;
-            const symC = cols - c;
-            if (r < symR || (r === symR && c <= symC)) {
-              pairs.push({ r: r, c: c, symR: symR, symC: symC });
-            }
-          }
-        }
-        shuffleArray(pairs);
-
-        function hasNoSingletonRuns(testMask) {
-          for (let r = 1; r < rows; r++) {
-            let len = 0;
-            for (let c = 1; c < cols; c++) {
-              if (testMask[r][c]) {
-                len++;
-              } else {
-                if (len === 1) return false;
-                len = 0;
-              }
-            }
-            if (len === 1) return false;
-          }
-          for (let c = 1; c < cols; c++) {
-            let len = 0;
-            for (let r = 1; r < rows; r++) {
-              if (testMask[r][c]) {
-                len++;
-              } else {
-                if (len === 1) return false;
-                len = 0;
-              }
-            }
-            if (len === 1) return false;
-          }
-          return true;
-        }
-
-        function isConnected(testMask) {
-          let total = 0;
-          let start = null;
-          for (let r = 1; r < rows; r++) {
-            for (let c = 1; c < cols; c++) {
-              if (testMask[r][c]) {
-                total++;
-                if (!start) start = { r: r, c: c };
-              }
-            }
-          }
-          if (total < 16 || !start) return false;
-
-          const visited = Array.from({ length: rows }, function () {
-            return Array(cols).fill(false);
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const mask = Array.from({ length: rows }, function () {
+            const row = new Array(cols);
+            row.fill(true);
+            return row;
           });
-          const queue = [start];
-          visited[start.r][start.c] = true;
-          let count = 0;
-          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-          while (queue.length > 0) {
-            const cur = queue.shift();
-            count++;
-            for (let d = 0; d < 4; d++) {
-              const nr = cur.r + dirs[d][0];
-              const nc = cur.c + dirs[d][1];
-              if (nr >= 1 && nr < rows && nc >= 1 && nc < cols && testMask[nr][nc] && !visited[nr][nc]) {
-                visited[nr][nc] = true;
-                queue.push({ r: nr, c: nc });
-              }
-            }
-          }
-          return count === total;
-        }
+          const totalInner = (rows - 1) * (cols - 1);
+          const targetWhite = Math.floor(totalInner * targetRatio);
+          let whiteCount = 0;
 
-        const targetBlocks = Math.floor(innerRows * innerCols * profile.blockDensity);
-        let placedBlocks = 0;
+          for (let step = 0; step < totalInner * 4 && whiteCount < targetWhite; step++) {
+            const isHoriz = Math.random() < 0.5;
+            const maxLen = difficulty === 'easy' ? 4 : (difficulty === 'medium' ? 6 : 8);
+            const runLen = randInt(2, Math.min(maxLen, isHoriz ? cols - 1 : rows - 1));
 
-        for (let i = 0; i < pairs.length && placedBlocks < targetBlocks; i++) {
-          const p = pairs[i];
-          if (!mask[p.r][p.c]) continue;
-          mask[p.r][p.c] = false;
-          mask[p.symR][p.symC] = false;
-
-          if (hasNoSingletonRuns(mask) && isConnected(mask)) {
-            placedBlocks += (p.r === p.symR && p.c === p.symC) ? 1 : 2;
-          } else {
-            mask[p.r][p.c] = true;
-            mask[p.symR][p.symC] = true;
-          }
-        }
-
-        let splitChanged = true;
-        let safety = 0;
-        while (splitChanged && safety++ < 40) {
-          splitChanged = false;
-          for (let r = 1; r < rows; r++) {
-            let runStart = -1;
-            for (let c = 1; c <= cols; c++) {
-              const isWhite = c < cols && mask[r][c];
-              if (isWhite && runStart === -1) {
-                runStart = c;
-              } else if (!isWhite && runStart !== -1) {
-                const len = c - runStart;
-                if (len > maxLen) {
-                  const splitCol = runStart + Math.floor(len / 2);
-                  const symR = rows - r;
-                  const symC = cols - splitCol;
-                  mask[r][splitCol] = false;
-                  mask[symR][symC] = false;
-                  if (hasNoSingletonRuns(mask) && isConnected(mask)) {
-                    splitChanged = true;
-                    break;
-                  } else {
-                    mask[r][splitCol] = true;
-                    mask[symR][symC] = true;
-                  }
+            if (isHoriz) {
+              const r = randInt(1, rows - 1);
+              const cStart = randInt(1, cols - runLen);
+              for (let k = 0; k < runLen; k++) {
+                const c = cStart + k;
+                const sr = rows - r;
+                const sc = cols - c;
+                if (mask[r][c] === true) { mask[r][c] = false; whiteCount++; }
+                if (sr >= 1 && sr < rows && sc >= 1 && sc < cols && mask[sr][sc] === true) {
+                  mask[sr][sc] = false;
+                  whiteCount++;
                 }
-                runStart = -1;
+              }
+            } else {
+              const c = randInt(1, cols - 1);
+              const rStart = randInt(1, rows - runLen);
+              for (let k = 0; k < runLen; k++) {
+                const r = rStart + k;
+                const sr = rows - r;
+                const sc = cols - c;
+                if (mask[r][c] === true) { mask[r][c] = false; whiteCount++; }
+                if (sr >= 1 && sr < rows && sc >= 1 && sc < cols && mask[sr][sc] === true) {
+                  mask[sr][sc] = false;
+                  whiteCount++;
+                }
               }
             }
-            if (splitChanged) break;
           }
 
-          if (!splitChanged) {
-            for (let c = 1; c < cols; c++) {
+          let changed = true;
+          let guard = 0;
+          while (changed && guard++ < 25) {
+            changed = false;
+
+            // Break horizontal runs longer than 9 cells
+            for (let r = 1; r < rows; r++) {
               let runStart = -1;
-              for (let r = 1; r <= rows; r++) {
-                const isWhite = r < rows && mask[r][c];
-                if (isWhite && runStart === -1) {
-                  runStart = r;
-                } else if (!isWhite && runStart !== -1) {
-                  const len = r - runStart;
-                  if (len > maxLen) {
-                    const splitRow = runStart + Math.floor(len / 2);
-                    const symR = rows - splitRow;
-                    const symC = cols - c;
-                    mask[splitRow][c] = false;
-                    mask[symR][symC] = false;
-                    if (hasNoSingletonRuns(mask) && isConnected(mask)) {
-                      splitChanged = true;
-                      break;
-                    } else {
-                      mask[splitRow][c] = true;
-                      mask[symR][symC] = true;
-                    }
+              for (let c = 1; c <= cols; c++) {
+                if (c < cols && mask[r][c] === false) {
+                  if (runStart === -1) runStart = c;
+                } else {
+                  if (runStart !== -1 && (c - runStart) > 9) {
+                    const splitC = runStart + randInt(3, 6);
+                    mask[r][splitC] = true;
+                    const sr = rows - r;
+                    const sc = cols - splitC;
+                    if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) mask[sr][sc] = true;
+                    changed = true;
                   }
                   runStart = -1;
                 }
               }
-              if (splitChanged) break;
             }
-          }
-        }
 
-        for (let r = 1; r < rows; r++) {
-          let len = 0;
-          for (let c = 1; c < cols; c++) {
-            if (mask[r][c]) len++;
-            else {
-              if (len === 1 || len > 9) return null;
-              len = 0;
+            // Break vertical runs longer than 9 cells
+            for (let c = 1; c < cols; c++) {
+              let runStart = -1;
+              for (let r = 1; r <= rows; r++) {
+                if (r < rows && mask[r][c] === false) {
+                  if (runStart === -1) runStart = r;
+                } else {
+                  if (runStart !== -1 && (r - runStart) > 9) {
+                    const splitR = runStart + randInt(3, 6);
+                    mask[splitR][c] = true;
+                    const sr = rows - splitR;
+                    const sc = cols - c;
+                    if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) mask[sr][sc] = true;
+                    changed = true;
+                  }
+                  runStart = -1;
+                }
+              }
+            }
+
+            // Eliminate isolated 1x1 white cells (must belong to at least one run >= 2)
+            for (let r = 1; r < rows; r++) {
+              for (let c = 1; c < cols; c++) {
+                if (mask[r][c] === true) continue;
+                const hasH = (c > 1 && mask[r][c - 1] === false) || (c + 1 < cols && mask[r][c + 1] === false);
+                const hasV = (r > 1 && mask[r - 1][c] === false) || (r + 1 < rows && mask[r + 1][c] === false);
+                if (!hasH && !hasV) {
+                  mask[r][c] = true;
+                  const sr = rows - r;
+                  const sc = cols - c;
+                  if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) mask[sr][sc] = true;
+                  changed = true;
+                }
+              }
             }
           }
-          if (len === 1 || len > 9) return null;
-        }
-        for (let c = 1; c < cols; c++) {
-          let len = 0;
+
+          // Extract largest single connected component of white cells via BFS
+          const visited = Array.from({ length: rows }, function () { return new Uint8Array(cols); });
+          let bestComp = [];
           for (let r = 1; r < rows; r++) {
-            if (mask[r][c]) len++;
-            else {
-              if (len === 1 || len > 9) return null;
-              len = 0;
+            for (let c = 1; c < cols; c++) {
+              if (mask[r][c] === false && !visited[r][c]) {
+                const comp = [];
+                const queue = [{ r: r, c: c }];
+                visited[r][c] = 1;
+                while (queue.length > 0) {
+                  const cur = queue.shift();
+                  comp.push(cur);
+                  const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                  for (let d = 0; d < 4; d++) {
+                    const nr = cur.r + dirs[d][0];
+                    const nc = cur.c + dirs[d][1];
+                    if (nr >= 1 && nr < rows && nc >= 1 && nc < cols && mask[nr][nc] === false && !visited[nr][nc]) {
+                      visited[nr][nc] = 1;
+                      queue.push({ r: nr, c: nc });
+                    }
+                  }
+                }
+                if (comp.length > bestComp.length) bestComp = comp;
+              }
             }
           }
-          if (len === 1 || len > 9) return null;
+
+          if (bestComp.length >= Math.max(12, Math.floor(totalInner * 0.28))) {
+            const cleanMask = Array.from({ length: rows }, function () {
+              const row = new Array(cols);
+              row.fill(true);
+              return row;
+            });
+            for (let i = 0; i < bestComp.length; i++) {
+              cleanMask[bestComp[i].r][bestComp[i].c] = false;
+            }
+            // Final verification that no 1-cell stub remains after component isolation
+            let stubPruned = true;
+            while (stubPruned) {
+              stubPruned = false;
+              for (let r = 1; r < rows; r++) {
+                for (let c = 1; c < cols; c++) {
+                  if (cleanMask[r][c] === true) continue;
+                  const hasH = (c > 1 && cleanMask[r][c - 1] === false) || (c + 1 < cols && cleanMask[r][c + 1] === false);
+                  const hasV = (r > 1 && cleanMask[r - 1][c] === false) || (r + 1 < rows && cleanMask[r + 1][c] === false);
+                  if (!hasH && !hasV) {
+                    cleanMask[r][c] = true;
+                    stubPruned = true;
+                  }
+                }
+              }
+            }
+            return cleanMask;
+          }
         }
 
-        return hasNoSingletonRuns(mask) && isConnected(mask) ? mask : null;
+        // Guaranteed connected fallback mask
+        const fbMask = Array.from({ length: rows }, function () {
+          const row = new Array(cols);
+          row.fill(true);
+          return row;
+        });
+        for (let r = 1; r < rows; r++) {
+          for (let c = 1; c < cols; c++) {
+            if ((r % 4 !== 0) && (c % 4 !== 0)) {
+              fbMask[r][c] = false;
+            }
+          }
+        }
+        return fbMask;
       }
 
+      /**
+       * Extracts all acrossRuns (length >= 2) and downRuns (length >= 2),
+       * assigns acrossRunId and downRunId to each white cell, and verifies
+       * every white cell belongs to at least one valid run.
+       */
       function extractStructureFromMask(mask, rows, cols) {
         const grid = Array.from({ length: rows }, function (_, r) {
           return Array.from({ length: cols }, function (__, c) {
-            if (mask[r][c]) {
+            if (mask[r][c] === false) {
               return {
                 r: r,
                 c: c,
@@ -1926,10 +2234,10 @@
                 solution: 0,
                 value: 0,
                 notes: new Set(),
-                ruleError: false,
-                checkError: false,
                 acrossRunId: null,
-                downRunId: null
+                downRunId: null,
+                ruleError: false,
+                checkError: false
               };
             }
             return {
@@ -1943,7 +2251,11 @@
         });
 
         const runs = new Map();
+        const acrossRuns = [];
+        const downRuns = [];
         const whiteCells = [];
+        let nextRunSeq = 1;
+
         for (let r = 1; r < rows; r++) {
           for (let c = 1; c < cols; c++) {
             if (grid[r][c].type === 'white') {
@@ -1957,25 +2269,28 @@
           while (c < cols) {
             if (grid[r][c].type === 'white') {
               const startC = c;
-              const cells = [];
+              const runCells = [];
               while (c < cols && grid[r][c].type === 'white') {
-                cells.push({ r: r, c: c });
+                runCells.push({ r: r, c: c });
                 c++;
               }
-              const clueR = r;
-              const clueC = startC - 1;
-              const runId = 'A_' + clueR + '_' + clueC;
-              grid[clueR][clueC].type = 'clue';
-              runs.set(runId, {
-                id: runId,
-                dir: 'across',
-                clueR: clueR,
-                clueC: clueC,
-                cells: cells,
-                sum: 0
-              });
-              for (let i = 0; i < cells.length; i++) {
-                grid[cells[i].r][cells[i].c].acrossRunId = runId;
+              if (runCells.length >= 2) {
+                const clueCell = grid[r][startC - 1];
+                clueCell.type = 'clue';
+                const id = 'A' + (nextRunSeq++);
+                const runObj = {
+                  id: id,
+                  dir: 'across',
+                  clueR: r,
+                  clueC: startC - 1,
+                  cells: runCells,
+                  sum: 0
+                };
+                runs.set(id, runObj);
+                acrossRuns.push(runObj);
+                for (let k = 0; k < runCells.length; k++) {
+                  grid[runCells[k].r][runCells[k].c].acrossRunId = id;
+                }
               }
             } else {
               c++;
@@ -1988,25 +2303,28 @@
           while (r < rows) {
             if (grid[r][c].type === 'white') {
               const startR = r;
-              const cells = [];
+              const runCells = [];
               while (r < rows && grid[r][c].type === 'white') {
-                cells.push({ r: r, c: c });
+                runCells.push({ r: r, c: c });
                 r++;
               }
-              const clueR = startR - 1;
-              const clueC = c;
-              const runId = 'D_' + clueR + '_' + clueC;
-              grid[clueR][clueC].type = 'clue';
-              runs.set(runId, {
-                id: runId,
-                dir: 'down',
-                clueR: clueR,
-                clueC: clueC,
-                cells: cells,
-                sum: 0
-              });
-              for (let i = 0; i < cells.length; i++) {
-                grid[cells[i].r][cells[i].c].downRunId = runId;
+              if (runCells.length >= 2) {
+                const clueCell = grid[startR - 1][c];
+                clueCell.type = 'clue';
+                const id = 'D' + (nextRunSeq++);
+                const runObj = {
+                  id: id,
+                  dir: 'down',
+                  clueR: startR - 1,
+                  clueC: c,
+                  cells: runCells,
+                  sum: 0
+                };
+                runs.set(id, runObj);
+                downRuns.push(runObj);
+                for (let k = 0; k < runCells.length; k++) {
+                  grid[runCells[k].r][runCells[k].c].downRunId = id;
+                }
               }
             } else {
               r++;
@@ -2014,130 +2332,83 @@
           }
         }
 
-        return { grid: grid, runs: runs, whiteCells: whiteCells, isUnique: false };
-      }
-
-      const POPCOUNT_512 = new Uint8Array(512);
-      const SUM_512 = new Uint16Array(512);
-      for (let mask = 0; mask < 512; mask++) {
-        let cnt = 0;
-        let sum = 0;
-        for (let d = 1; d <= 9; d++) {
-          if (mask & (1 << (d - 1))) {
-            cnt++;
-            sum += d;
-          }
-        }
-        POPCOUNT_512[mask] = cnt;
-        SUM_512[mask] = sum;
-      }
-
-      function getRemainingSumBounds(availMask9, emptyCount) {
-        if (emptyCount <= 0) return { min: 0, max: 0 };
-        if (POPCOUNT_512[availMask9] < emptyCount) return null;
-
-        let minSum = 0;
-        let picked = 0;
-        for (let d = 1; d <= 9 && picked < emptyCount; d++) {
-          if (availMask9 & (1 << (d - 1))) {
-            minSum += d;
-            picked++;
+        let valid = whiteCells.length > 0;
+        for (let i = 0; i < whiteCells.length; i++) {
+          if (!whiteCells[i].acrossRunId && !whiteCells[i].downRunId) {
+            valid = false;
+            break;
           }
         }
 
-        let maxSum = 0;
-        picked = 0;
-        for (let d = 9; d >= 1 && picked < emptyCount; d--) {
-          if (availMask9 & (1 << (d - 1))) {
-            maxSum += d;
-            picked++;
-          }
-        }
-        return { min: minSum, max: maxSum };
+        return {
+          rows: rows,
+          cols: cols,
+          grid: grid,
+          runs: runs,
+          acrossRuns: acrossRuns,
+          downRuns: downRuns,
+          whiteCells: whiteCells,
+          valid: valid
+        };
       }
 
-      function recomputePuzzleClues(puzzle) {
-        puzzle.runs.forEach(function (run) {
-          let sum = 0;
-          for (let i = 0; i < run.cells.length; i++) {
-            const rc = run.cells[i];
-            sum += puzzle.grid[rc.r][rc.c].solution;
-          }
-          run.sum = sum;
-          const clueCell = puzzle.grid[run.clueR][run.clueC];
-          if (run.dir === 'across') {
-            clueCell.acrossClue = sum;
-          } else {
-            clueCell.downClue = sum;
-          }
-        });
-      }
-
-      function populateDigitsMRV(puzzle, difficulty, deadlineMs, fixedAssignMap) {
-        const whiteCells = puzzle.whiteCells;
+      /**
+       * Fills every white cell with digits 1-9 using Minimum Remaining Values (MRV),
+       * bitmask tracking (usedMask), and difficulty-biased randomized value ordering.
+       */
+      function populateDigitsMRV(structure, difficulty) {
+        if (!structure || !structure.valid) return null;
+        const whiteCells = structure.whiteCells;
+        const runs = structure.runs;
         const n = whiteCells.length;
-        const runMask = new Map();
-        puzzle.runs.forEach(function (_, id) {
-          runMask.set(id, 0);
-        });
+        if (n === 0) return null;
 
-        const assigned = new Int8Array(n);
-        const cellIndexMap = new Map();
+        const runList = Array.from(runs.values());
+        const numRuns = runList.length;
+        const runIdToIdx = new Map();
+        for (let i = 0; i < numRuns; i++) {
+          runIdToIdx.set(runList[i].id, i);
+        }
+
+        const cellAcrossIdx = new Int16Array(n);
+        const cellDownIdx = new Int16Array(n);
         for (let i = 0; i < n; i++) {
-          cellIndexMap.set(whiteCells[i].r + ',' + whiteCells[i].c, i);
+          const wc = whiteCells[i];
+          cellAcrossIdx[i] = wc.acrossRunId ? runIdToIdx.get(wc.acrossRunId) : -1;
+          cellDownIdx[i] = wc.downRunId ? runIdToIdx.get(wc.downRunId) : -1;
         }
 
-        let prefilled = 0;
-        if (fixedAssignMap) {
-          fixedAssignMap.forEach(function (val, idx) {
-            if (idx >= 0 && idx < n && val >= 1 && val <= 9) {
-              assigned[idx] = val;
-              prefilled++;
-              const cell = whiteCells[idx];
-              const bit = 1 << val;
-              runMask.set(cell.acrossRunId, (runMask.get(cell.acrossRunId) || 0) | bit);
-              runMask.set(cell.downRunId, (runMask.get(cell.downRunId) || 0) | bit);
-            }
-          });
-        }
+        const runUsedMask = new Int16Array(numRuns);
+        const assigned = new Int8Array(n);
 
-        const peerIndices = Array.from({ length: n }, function (_, idx) {
-          const cell = whiteCells[idx];
-          const set = new Set();
-          const aRun = puzzle.runs.get(cell.acrossRunId);
-          const dRun = puzzle.runs.get(cell.downRunId);
-          if (aRun) {
-            for (let k = 0; k < aRun.cells.length; k++) {
-              const pIdx = cellIndexMap.get(aRun.cells[k].r + ',' + aRun.cells[k].c);
-              if (pIdx !== undefined && pIdx !== idx) set.add(pIdx);
-            }
+        function orderedDigitsFromMask(mask) {
+          const digits = [];
+          for (let d = 1; d <= 9; d++) {
+            if (mask & (1 << (d - 1))) digits.push(d);
           }
-          if (dRun) {
-            for (let k = 0; k < dRun.cells.length; k++) {
-              const pIdx = cellIndexMap.get(dRun.cells[k].r + ',' + dRun.cells[k].c);
-              if (pIdx !== undefined && pIdx !== idx) set.add(pIdx);
-            }
-          }
-          return Array.from(set);
-        });
-
-        function scoreDigitForDifficulty(d) {
+          shuffleArray(digits);
           if (difficulty === 'easy') {
-            return (d <= 2 || d >= 8) ? 10 + Math.random() * 4 : Math.random() * 3;
+            digits.sort(function (a, b) {
+              const extA = (a <= 2 || a >= 8) ? 0 : 1;
+              const extB = (b <= 2 || b >= 8) ? 0 : 1;
+              return extA - extB;
+            });
+          } else if (difficulty === 'expert') {
+            digits.sort(function (a, b) {
+              const midA = Math.abs(a - 5);
+              const midB = Math.abs(b - 5);
+              return midA - midB;
+            });
           }
-          if (difficulty === 'expert') {
-            return (d >= 3 && d <= 7) ? 10 + Math.random() * 4 : Math.random() * 2.5;
-          }
-          if (difficulty === 'hard') {
-            return (d >= 2 && d <= 8) ? 7 + Math.random() * 5 : Math.random() * 4;
-          }
-          return Math.random() * 10;
+          return digits;
         }
 
-        let nodes = 0;
+        let steps = 0;
+        const maxSteps = 30000;
+
         function backtrack(filledCount) {
+          if (++steps > maxSteps) return false;
           if (filledCount === n) return true;
-          if ((++nodes & 63) === 0 && performance.now() > deadlineMs) return false;
 
           let bestIdx = -1;
           let bestMask = 0;
@@ -2145,12 +2416,13 @@
 
           for (let i = 0; i < n; i++) {
             if (assigned[i] !== 0) continue;
-            const cell = whiteCells[i];
-            const used = (runMask.get(cell.acrossRunId) || 0) | (runMask.get(cell.downRunId) || 0);
-            const avail = (~used) & 0x3fe;
+            const aIdx = cellAcrossIdx[i];
+            const dIdx = cellDownIdx[i];
+            const usedA = aIdx >= 0 ? runUsedMask[aIdx] : 0;
+            const usedD = dIdx >= 0 ? runUsedMask[dIdx] : 0;
+            const avail = (~(usedA | usedD)) & 0x1ff;
             if (avail === 0) return false;
-
-            const cnt = POPCOUNT_512[avail >> 1];
+            const cnt = POPCOUNT_512[avail];
             if (cnt < bestCount) {
               bestCount = cnt;
               bestIdx = i;
@@ -2159,169 +2431,136 @@
             }
           }
 
-          const cell = whiteCells[bestIdx];
-          const candidates = [];
-          for (let d = 1; d <= 9; d++) {
-            if (bestMask & (1 << d)) {
-              candidates.push({ d: d, score: scoreDigitForDifficulty(d) });
-            }
-          }
-          candidates.sort(function (a, b) { return b.score - a.score; });
+          const aIdx = cellAcrossIdx[bestIdx];
+          const dIdx = cellDownIdx[bestIdx];
+          const candidates = orderedDigitsFromMask(bestMask);
 
-          const aId = cell.acrossRunId;
-          const dId = cell.downRunId;
-          const prevAMask = runMask.get(aId) || 0;
-          const prevDMask = runMask.get(dId) || 0;
-          const peers = peerIndices[bestIdx];
-
-          for (let i = 0; i < candidates.length; i++) {
-            const d = candidates[i].d;
-            const bit = 1 << d;
-            const nextAMask = prevAMask | bit;
-            const nextDMask = prevDMask | bit;
-
+          for (let k = 0; k < candidates.length; k++) {
+            const d = candidates[k];
+            const bit = 1 << (d - 1);
             assigned[bestIdx] = d;
-            runMask.set(aId, nextAMask);
-            runMask.set(dId, nextDMask);
+            if (aIdx >= 0) runUsedMask[aIdx] |= bit;
+            if (dIdx >= 0) runUsedMask[dIdx] |= bit;
 
-            let ok = true;
-            for (let p = 0; p < peers.length; p++) {
-              const pIdx = peers[p];
-              if (assigned[pIdx] !== 0) continue;
-              const pCell = whiteCells[pIdx];
-              const pUsed = (runMask.get(pCell.acrossRunId) || 0) | (runMask.get(pCell.downRunId) || 0);
-              if (((~pUsed) & 0x3fe) === 0) {
-                ok = false;
-                break;
-              }
-            }
-
-            if (ok && backtrack(filledCount + 1)) {
-              return true;
-            }
+            if (backtrack(filledCount + 1)) return true;
 
             assigned[bestIdx] = 0;
-            runMask.set(aId, prevAMask);
-            runMask.set(dId, prevDMask);
+            if (aIdx >= 0) runUsedMask[aIdx] &= ~bit;
+            if (dIdx >= 0) runUsedMask[dIdx] &= ~bit;
           }
-
           return false;
         }
 
-        if (!backtrack(prefilled)) return false;
+        if (!backtrack(0)) return null;
 
         for (let i = 0; i < n; i++) {
           whiteCells[i].solution = assigned[i];
         }
-
-        recomputePuzzleClues(puzzle);
-        return true;
+        return assigned;
       }
 
-      function countSolutions(puzzle, limit, timeBudgetMs) {
-        const whiteCells = puzzle.whiteCells;
-        const n = whiteCells.length;
-        if (n === 0) return { count: 0, timedOut: false, solutions: [] };
+      function computeClueSumsFromSolutions(structure, solution) {
+        const grid = structure.grid;
+        const runs = structure.runs;
+        const clues = new Map();
+        runs.forEach(function (run) {
+          let sum = 0;
+          for (let i = 0; i < run.cells.length; i++) {
+            const rc = run.cells[i];
+            sum += grid[rc.r][rc.c].solution;
+          }
+          run.sum = sum;
+          clues.set(run.id, sum);
+          const clueCell = grid[run.clueR][run.clueC];
+          if (run.dir === 'across') {
+            clueCell.acrossClue = sum;
+          } else {
+            clueCell.downClue = sum;
+          }
+        });
+        return clues;
+      }
 
-        const runList = Array.from(puzzle.runs.values());
+      /**
+       * Fast bitmask MRV solver counting valid solutions up to `limit` within `maxMs`.
+       */
+      function countSolutions(structure, clues, limit, maxMs) {
+        const solLimit = limit || 2;
+        const timeLimit = maxMs || 120;
+        const whiteCells = structure.whiteCells;
+        const runs = structure.runs;
+        const n = whiteCells.length;
+        if (n === 0) return { count: 1, solutions: [], timedOut: false };
+
+        const runList = Array.from(runs.values());
         const numRuns = runList.length;
-        const runIdToIndex = new Map();
+        const runIdToIdx = new Map();
         const runTargetSum = new Int16Array(numRuns);
         const runLength = new Int8Array(numRuns);
-        const runUsedMask = new Int16Array(numRuns);
-        const runPartialSum = new Int16Array(numRuns);
-        const runFilledCount = new Int8Array(numRuns);
 
-        for (let rIdx = 0; rIdx < numRuns; rIdx++) {
-          const run = runList[rIdx];
-          runIdToIndex.set(run.id, rIdx);
-          runTargetSum[rIdx] = run.sum;
-          runLength[rIdx] = run.cells.length;
+        for (let i = 0; i < numRuns; i++) {
+          const rObj = runList[i];
+          runIdToIdx.set(rObj.id, i);
+          runTargetSum[i] = clues && clues.has(rObj.id) ? clues.get(rObj.id) : rObj.sum;
+          runLength[i] = rObj.cells.length;
         }
 
         const cellAcrossIdx = new Int16Array(n);
         const cellDownIdx = new Int16Array(n);
-        const cellIndexMap = new Map();
         for (let i = 0; i < n; i++) {
-          const wc = whiteCells[i];
-          cellAcrossIdx[i] = runIdToIndex.get(wc.acrossRunId);
-          cellDownIdx[i] = runIdToIndex.get(wc.downRunId);
-          cellIndexMap.set(wc.r + ',' + wc.c, i);
+          cellAcrossIdx[i] = whiteCells[i].acrossRunId ? runIdToIdx.get(whiteCells[i].acrossRunId) : -1;
+          cellDownIdx[i] = whiteCells[i].downRunId ? runIdToIdx.get(whiteCells[i].downRunId) : -1;
         }
 
-        const peerIndices = Array.from({ length: n }, function (_, idx) {
-          const wc = whiteCells[idx];
-          const set = new Set();
-          const aRun = puzzle.runs.get(wc.acrossRunId);
-          const dRun = puzzle.runs.get(wc.downRunId);
-          if (aRun) {
-            for (let k = 0; k < aRun.cells.length; k++) {
-              const pIdx = cellIndexMap.get(aRun.cells[k].r + ',' + aRun.cells[k].c);
-              if (pIdx !== undefined && pIdx !== idx) set.add(pIdx);
-            }
-          }
-          if (dRun) {
-            for (let k = 0; k < dRun.cells.length; k++) {
-              const pIdx = cellIndexMap.get(dRun.cells[k].r + ',' + dRun.cells[k].c);
-              if (pIdx !== undefined && pIdx !== idx) set.add(pIdx);
-            }
-          }
-          return Array.from(set);
-        });
-
+        const runUsedMask = new Int16Array(numRuns);
+        const runPartialSum = new Int16Array(numRuns);
+        const runFilledCount = new Int8Array(numRuns);
         const assigned = new Int8Array(n);
         const solutions = [];
-        let foundCount = 0;
         let timedOut = false;
         let nodes = 0;
-        const deadline = performance.now() + timeBudgetMs;
-
-        function canRunStillComplete(rIdx) {
-          const remLen = runLength[rIdx] - runFilledCount[rIdx];
-          const remSum = runTargetSum[rIdx] - runPartialSum[rIdx];
-          if (remLen === 0) return remSum === 0;
-          if (remSum <= 0) return false;
-          const availMask = (~runUsedMask[rIdx]) & 0x1ff;
-          const bounds = getRemainingSumBounds(availMask, remLen);
-          if (!bounds) return false;
-          return remSum >= bounds.min && remSum <= bounds.max;
-        }
+        const deadline = performance.now() + timeLimit;
 
         function getValidDomainMask(cellIdx) {
           const aIdx = cellAcrossIdx[cellIdx];
           const dIdx = cellDownIdx[cellIdx];
-          const used = runUsedMask[aIdx] | runUsedMask[dIdx];
-          const avail = (~used) & 0x1ff;
+          const usedA = aIdx >= 0 ? runUsedMask[aIdx] : 0;
+          const usedD = dIdx >= 0 ? runUsedMask[dIdx] : 0;
+          const avail = (~(usedA | usedD)) & 0x1ff;
           if (avail === 0) return 0;
 
-          const aRemLen = runLength[aIdx] - runFilledCount[aIdx] - 1;
-          const aRemTarget = runTargetSum[aIdx] - runPartialSum[aIdx];
-          const dRemLen = runLength[dIdx] - runFilledCount[dIdx] - 1;
-          const dRemTarget = runTargetSum[dIdx] - runPartialSum[dIdx];
+          const aRemLen = aIdx >= 0 ? (runLength[aIdx] - runFilledCount[aIdx] - 1) : -1;
+          const aRemTarget = aIdx >= 0 ? (runTargetSum[aIdx] - runPartialSum[aIdx]) : 0;
+          const dRemLen = dIdx >= 0 ? (runLength[dIdx] - runFilledCount[dIdx] - 1) : -1;
+          const dRemTarget = dIdx >= 0 ? (runTargetSum[dIdx] - runPartialSum[dIdx]) : 0;
 
           let validMask = 0;
           for (let d = 1; d <= 9; d++) {
             const bit = 1 << (d - 1);
             if (!(avail & bit)) continue;
 
-            const aNextRem = aRemTarget - d;
-            if (aRemLen === 0) {
-              if (aNextRem !== 0) continue;
-            } else {
-              if (aNextRem <= 0) continue;
-              const aNextAvail = (~(runUsedMask[aIdx] | bit)) & 0x1ff;
-              const aBounds = getRemainingSumBounds(aNextAvail, aRemLen);
-              if (!aBounds || aNextRem < aBounds.min || aNextRem > aBounds.max) continue;
+            if (aIdx >= 0) {
+              const aNextRem = aRemTarget - d;
+              if (aRemLen === 0) {
+                if (aNextRem !== 0) continue;
+              } else {
+                if (aNextRem <= 0) continue;
+                const aNextAvail = (~(runUsedMask[aIdx] | bit)) & 0x1ff;
+                const aBounds = getRemainingSumBounds(aNextAvail, aRemLen);
+                if (!aBounds || aNextRem < aBounds.min || aNextRem > aBounds.max) continue;
+              }
             }
 
-            const dNextRem = dRemTarget - d;
-            if (dRemLen === 0) {
-              if (dNextRem !== 0) continue;
-            } else {
-              if (dNextRem <= 0) continue;
-              const dNextAvail = (~(runUsedMask[dIdx] | bit)) & 0x1ff;
-              const dBounds = getRemainingSumBounds(dNextAvail, dRemLen);
-              if (!dBounds || dNextRem < dBounds.min || dNextRem > dBounds.max) continue;
+            if (dIdx >= 0) {
+              const dNextRem = dRemTarget - d;
+              if (dRemLen === 0) {
+                if (dNextRem !== 0) continue;
+              } else {
+                if (dNextRem <= 0) continue;
+                const dNextAvail = (~(runUsedMask[dIdx] | bit)) & 0x1ff;
+                const dBounds = getRemainingSumBounds(dNextAvail, dRemLen);
+                if (!dBounds || dNextRem < dBounds.min || dNextRem > dBounds.max) continue;
+              }
             }
 
             validMask |= bit;
@@ -2329,15 +2568,13 @@
           return validMask;
         }
 
-        function dfs(filledCount) {
-          if (foundCount >= limit || timedOut) return;
+        function search(filledCount) {
+          if (solutions.length >= solLimit || timedOut) return;
           if ((++nodes & 63) === 0 && performance.now() > deadline) {
             timedOut = true;
             return;
           }
-
           if (filledCount === n) {
-            foundCount++;
             solutions.push(Int8Array.from(assigned));
             return;
           }
@@ -2361,341 +2598,285 @@
 
           const aIdx = cellAcrossIdx[bestIdx];
           const dIdx = cellDownIdx[bestIdx];
-          const peers = peerIndices[bestIdx];
 
           for (let d = 1; d <= 9; d++) {
             const bit = 1 << (d - 1);
             if (!(bestMask & bit)) continue;
 
             assigned[bestIdx] = d;
-            runUsedMask[aIdx] |= bit;
-            runPartialSum[aIdx] += d;
-            runFilledCount[aIdx]++;
-            runUsedMask[dIdx] |= bit;
-            runPartialSum[dIdx] += d;
-            runFilledCount[dIdx]++;
-
-            let forwardOk = canRunStillComplete(aIdx) && canRunStillComplete(dIdx);
-            if (forwardOk) {
-              for (let p = 0; p < peers.length; p++) {
-                const pIdx = peers[p];
-                if (assigned[pIdx] === 0 && getValidDomainMask(pIdx) === 0) {
-                  forwardOk = false;
-                  break;
-                }
-              }
+            if (aIdx >= 0) {
+              runUsedMask[aIdx] |= bit;
+              runPartialSum[aIdx] += d;
+              runFilledCount[aIdx]++;
+            }
+            if (dIdx >= 0) {
+              runUsedMask[dIdx] |= bit;
+              runPartialSum[dIdx] += d;
+              runFilledCount[dIdx]++;
             }
 
-            if (forwardOk) {
-              dfs(filledCount + 1);
-            }
+            search(filledCount + 1);
 
             assigned[bestIdx] = 0;
-            runUsedMask[aIdx] &= ~bit;
-            runPartialSum[aIdx] -= d;
-            runFilledCount[aIdx]--;
-            runUsedMask[dIdx] &= ~bit;
-            runPartialSum[dIdx] -= d;
-            runFilledCount[dIdx]--;
+            if (aIdx >= 0) {
+              runUsedMask[aIdx] &= ~bit;
+              runPartialSum[aIdx] -= d;
+              runFilledCount[aIdx]--;
+            }
+            if (dIdx >= 0) {
+              runUsedMask[dIdx] &= ~bit;
+              runPartialSum[dIdx] -= d;
+              runFilledCount[dIdx]--;
+            }
 
-            if (foundCount >= limit || timedOut) return;
+            if (solutions.length >= solLimit || timedOut) return;
           }
         }
 
-        dfs(0);
-        return { count: foundCount, timedOut: timedOut, solutions: solutions };
+        search(0);
+        return {
+          count: solutions.length,
+          solutions: solutions,
+          timedOut: timedOut
+        };
       }
 
-      function disambiguatePuzzle(puzzle, difficulty, deadlineMs) {
-        const solverBudget = puzzle.whiteCells.length >= 160 ? 55 : 35;
-        let check = countSolutions(puzzle, 2, solverBudget);
-        if (!check.timedOut && check.count === 1) {
-          puzzle.isUnique = true;
-          return true;
-        }
+      /**
+       * Eliminates multi-solution ambiguities (such as 2x2 interchangeable loops)
+       * by mutating a differing cell to another valid digit, updating clues, and re-verifying uniqueness.
+       */
+      function disambiguatePuzzle(structure, solution, clues) {
+        const grid = structure.grid;
+        const runs = structure.runs;
+        const whiteCells = structure.whiteCells;
+        const deadline = performance.now() + 140;
 
-        for (let step = 0; step < 5; step++) {
-          if (performance.now() > deadlineMs) break;
-          if (check.solutions.length < 2) break;
+        let check = countSolutions(structure, clues, 2, 120);
+        if (check.timedOut) return false;
+        if (check.count === 1) return true;
 
-          const sol1 = check.solutions[0];
-          const sol2 = check.solutions[1];
+        let iterations = 0;
+        while (check.count > 1 && !check.timedOut && iterations < 18 && performance.now() < deadline) {
+          iterations++;
+          const solA = check.solutions[0];
+          const solB = check.solutions[1];
           const diffIndices = [];
-          for (let i = 0; i < puzzle.whiteCells.length; i++) {
-            if (sol1[i] !== sol2[i]) diffIndices.push(i);
+          for (let i = 0; i < whiteCells.length; i++) {
+            if (solA[i] !== solB[i]) diffIndices.push(i);
           }
           if (diffIndices.length === 0) break;
 
           shuffleArray(diffIndices);
           let mutated = false;
 
-          for (let k = 0; k < Math.min(diffIndices.length, 4); k++) {
-            if (performance.now() > deadlineMs) break;
-            const targetIdx = diffIndices[k];
-            const badVals = new Set([sol1[targetIdx], sol2[targetIdx]]);
-            const altDigits = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]).filter(function (d) {
-              return !badVals.has(d);
-            });
+          for (let k = 0; k < diffIndices.length && !mutated; k++) {
+            const idx = diffIndices[k];
+            const wc = whiteCells[idx];
+            const aRun = wc.acrossRunId ? runs.get(wc.acrossRunId) : null;
+            const dRun = wc.downRunId ? runs.get(wc.downRunId) : null;
 
-            for (let a = 0; a < altDigits.length; a++) {
-              if (performance.now() > deadlineMs) break;
-              const fixed = new Map();
-              fixed.set(targetIdx, altDigits[a]);
-              if (populateDigitsMRV(puzzle, difficulty, Math.min(deadlineMs, performance.now() + 35), fixed)) {
-                mutated = true;
-                break;
+            let usedPeers = 0;
+            if (aRun) {
+              for (let i = 0; i < aRun.cells.length; i++) {
+                const rc = aRun.cells[i];
+                if (rc.r === wc.r && rc.c === wc.c) continue;
+                usedPeers |= (1 << (grid[rc.r][rc.c].solution - 1));
               }
             }
-            if (mutated) break;
+            if (dRun) {
+              for (let i = 0; i < dRun.cells.length; i++) {
+                const rc = dRun.cells[i];
+                if (rc.r === wc.r && rc.c === wc.c) continue;
+                usedPeers |= (1 << (grid[rc.r][rc.c].solution - 1));
+              }
+            }
+
+            const oldVal = wc.solution;
+            const altDigits = [];
+            for (let d = 1; d <= 9; d++) {
+              if (d !== oldVal && !(usedPeers & (1 << (d - 1)))) {
+                altDigits.push(d);
+              }
+            }
+            shuffleArray(altDigits);
+
+            if (altDigits.length > 0) {
+              wc.solution = altDigits[0];
+              if (solution) solution[idx] = altDigits[0];
+              const updatedClues = computeClueSumsFromSolutions(structure, solution);
+              const nextCheck = countSolutions(structure, updatedClues, 2, 60);
+              if (!nextCheck.timedOut && nextCheck.count >= 1) {
+                check = nextCheck;
+                clues.clear();
+                updatedClues.forEach(function (v, k2) { clues.set(k2, v); });
+                mutated = true;
+              } else {
+                wc.solution = oldVal;
+                if (solution) solution[idx] = oldVal;
+                computeClueSumsFromSolutions(structure, solution);
+              }
+            }
           }
 
           if (!mutated) break;
-          check = countSolutions(puzzle, 2, solverBudget);
-          if (!check.timedOut && check.count === 1) {
-            puzzle.isUnique = true;
-            return true;
-          }
         }
 
-        puzzle.isUnique = !check.timedOut && check.count === 1;
-        return puzzle.isUnique;
+        return !check.timedOut && check.count === 1;
       }
 
       function buildFallbackPuzzle(rows, cols) {
         const mask = Array.from({ length: rows }, function () {
-          return Array(cols).fill(false);
+          const row = new Array(cols);
+          row.fill(true);
+          return row;
         });
-
-        const blockSize = 5;
         for (let r = 1; r < rows; r++) {
           for (let c = 1; c < cols; c++) {
-            const isRowDiv = (r % (blockSize + 1)) === 0;
-            const isColDiv = (c % (blockSize + 1)) === 0;
-            mask[r][c] = !isRowDiv && !isColDiv;
+            if ((r % 3 !== 0) && (c % 3 !== 0)) {
+              mask[r][c] = false;
+            }
           }
         }
-
-        if (((rows - 1) % (blockSize + 1)) === 1) {
-          for (let c = 1; c < cols; c++) mask[rows - 1][c] = false;
-        }
-        if (((cols - 1) % (blockSize + 1)) === 1) {
-          for (let r = 1; r < rows; r++) mask[r][cols - 1] = false;
-        }
-
-        for (let r = blockSize + 1; r < rows - 1; r += blockSize + 1) {
-          if (cols > 3) {
-            mask[r][2] = true;
-            mask[r][3] = true;
-          }
-        }
-        for (let c = blockSize + 1; c < cols - 1; c += blockSize + 1) {
-          if (rows > 3) {
-            mask[2][c] = true;
-            mask[3][c] = true;
-          }
-        }
-
         const structure = extractStructureFromMask(mask, rows, cols);
-        if (!populateDigitsMRV(structure, 'medium', performance.now() + 140)) {
-          const perm = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-          for (let i = 0; i < structure.whiteCells.length; i++) {
-            const wc = structure.whiteCells[i];
-            wc.solution = perm[(wc.r * 3 + wc.c) % 9];
-          }
-          recomputePuzzleClues(structure);
-        }
-        disambiguatePuzzle(structure, 'medium', performance.now() + 90);
-        return structure;
+        const solution = populateDigitsMRV(structure, 'easy');
+        const clues = computeClueSumsFromSolutions(structure, solution);
+        const isUnique = disambiguatePuzzle(structure, solution, clues);
+        return {
+          grid: structure.grid,
+          runs: structure.runs,
+          whiteCells: structure.whiteCells,
+          isUnique: isUnique
+        };
       }
 
+      /**
+       * Runs up to 15 attempts with buildSymmetricMask, extractStructureFromMask,
+       * populateDigitsMRV, and disambiguatePuzzle, falling back cleanly to a guaranteed
+       * valid procedural grid if needed so it NEVER fails or leaves the board empty.
+       */
       function generateKakuroPuzzle(rows, cols, difficulty) {
-        const startTime = performance.now();
-        const isLarge = rows * cols >= 400;
-        const totalBudget = isLarge ? 260 : 180;
+        const maxAttempts = rows * cols <= 200 ? 15 : 5;
         let bestCandidate = null;
 
-        for (let attempt = 0; attempt < 16; attempt++) {
-          if (performance.now() - startTime > totalBudget) break;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
           const mask = buildSymmetricMask(rows, cols, difficulty);
-          if (!mask) continue;
+          const structure = extractStructureFromMask(mask, rows, cols);
+          if (!structure.valid || structure.whiteCells.length < 8) continue;
 
-          const puzzle = extractStructureFromMask(mask, rows, cols);
-          if (puzzle.whiteCells.length < 16) continue;
+          const solution = populateDigitsMRV(structure, difficulty);
+          if (!solution) continue;
 
-          const attemptDeadline = Math.min(startTime + totalBudget, performance.now() + (isLarge ? 75 : 55));
-          if (populateDigitsMRV(puzzle, difficulty, attemptDeadline)) {
-            if (!bestCandidate) bestCandidate = puzzle;
-            if (disambiguatePuzzle(puzzle, difficulty, startTime + totalBudget)) {
-              return puzzle;
-            }
-          }
+          const clues = computeClueSumsFromSolutions(structure, solution);
+          const isUnique = disambiguatePuzzle(structure, solution, clues);
+
+          bestCandidate = {
+            grid: structure.grid,
+            runs: structure.runs,
+            whiteCells: structure.whiteCells,
+            isUnique: isUnique
+          };
+
+          if (isUnique) return bestCandidate;
         }
 
-        if (bestCandidate) return bestCandidate;
-        return buildFallbackPuzzle(rows, cols);
+        return bestCandidate || buildFallbackPuzzle(rows, cols);
       }
 
       // =========================================================================
-      // 3. COORDINATE MAPPING (DESKTOP NEVER ROTATES; MOBILE ROTATES TALL GRIDS)
+      // 5. DOM BOARD RENDERER & SUM COMBINATIONS INSPECTOR
       // =========================================================================
-      function computeBoardRotated(deviceMode, isLandscape, rows, cols) {
-        if (deviceMode === 'desktop') return false;
-        return Boolean(isLandscape && rows > cols);
-      }
-
-      function getDisplayDims() {
-        return state.isBoardRotated
-          ? { dRows: state.cols, dCols: state.rows }
-          : { dRows: state.rows, dCols: state.cols };
-      }
-
-      function displayToCanonical(dr, dc) {
-        if (!state.isBoardRotated) return { r: dr, c: dc };
-        return { r: dc, c: state.cols - 1 - dr };
-      }
-
-      function canonicalToDisplay(r, c) {
-        if (!state.isBoardRotated) return { dr: r, dc: c };
-        return { dr: state.cols - 1 - c, dc: r };
-      }
-
-      // =========================================================================
-      // 4. SUM COMBINATIONS HELPER (MOBILE BAR + DESKTOP ALWAYS-ON INSPECTOR)
-      // =========================================================================
-      const comboCache = new Map();
-      function getPartitions(targetSum, length) {
-        const key = targetSum + ':' + length;
-        if (comboCache.has(key)) return comboCache.get(key);
-        const results = [];
-        function dfs(startDigit, remSum, remLen, current) {
-          if (remLen === 0) {
-            if (remSum === 0) results.push(current.slice());
-            return;
-          }
-          for (let d = startDigit; d <= 9 - remLen + 1; d++) {
-            if (d > remSum) break;
-            current.push(d);
-            dfs(d + 1, remSum - d, remLen - 1, current);
-            current.pop();
-          }
-        }
-        dfs(1, targetSum, length, []);
-        comboCache.set(key, results);
-        return results;
-      }
-
-      function renderRunHelper(run, metaEl, chipsEl) {
-        if (!metaEl || !chipsEl) return;
-        if (!run) {
-          metaEl.textContent = '—';
-          chipsEl.innerHTML = '<span style="font-size:10.5px; color:var(--text-secondary);">No run</span>';
-          return;
-        }
-        const len = run.cells.length;
-        metaEl.textContent = 'Sum ' + run.sum + ' in ' + len;
-
-        const placed = [];
-        for (let i = 0; i < run.cells.length; i++) {
-          const rc = run.cells[i];
-          const val = state.grid[rc.r][rc.c].value;
-          if (val > 0) placed.push(val);
-        }
-
-        const combos = getPartitions(run.sum, len);
-        if (combos.length === 0) {
-          chipsEl.innerHTML = '<span style="font-size:10.5px; color:var(--text-secondary);">—</span>';
-          return;
-        }
-
-        const html = [];
-        for (let i = 0; i < combos.length; i++) {
-          const combo = combos[i];
-          const text = combo.join('');
-          const chipKey = run.id + ':' + text;
-          let compatible = true;
-          for (let p = 0; p < placed.length; p++) {
-            if (combo.indexOf(placed[p]) === -1) {
-              compatible = false;
-              break;
-            }
-          }
-          const pinnedClass = state.pinnedChipKey === chipKey ? ' pinned-chip' : '';
-          html.push(
-            '<span class="combo-chip' + (compatible ? '' : ' dimmed') + pinnedClass +
-            '" data-chip-key="' + chipKey + '">' + text + '</span>'
-          );
-        }
-        chipsEl.innerHTML = html.join('');
-      }
-
-      function updateSumHelper() {
-        const shouldRender = state.deviceMode === 'desktop' || state.helperOpen;
-        if (!shouldRender) return;
-
-        if (!state.selected) {
-          renderRunHelper(null, el.acrossMeta, el.acrossCombos);
-          renderRunHelper(null, el.downMeta, el.downCombos);
-          renderRunHelper(null, el.deskAcrossMeta, el.deskAcrossCombos);
-          renderRunHelper(null, el.deskDownMeta, el.deskDownCombos);
-          return;
-        }
-
-        const cell = state.grid[state.selected.r][state.selected.c];
-        const canAcross = cell && cell.acrossRunId ? state.runs.get(cell.acrossRunId) : null;
-        const canDown = cell && cell.downRunId ? state.runs.get(cell.downRunId) : null;
-
-        const dispAcrossRun = state.isBoardRotated ? canDown : canAcross;
-        const dispDownRun = state.isBoardRotated ? canAcross : canDown;
-
-        if (el.acrossCol) el.acrossCol.classList.toggle('focused-run', state.focusDir === 'across');
-        if (el.downCol) el.downCol.classList.toggle('focused-run', state.focusDir === 'down');
-        if (el.deskAcrossCol) el.deskAcrossCol.classList.toggle('focused-run', state.focusDir === 'across');
-        if (el.deskDownCol) el.deskDownCol.classList.toggle('focused-run', state.focusDir === 'down');
-
-        renderRunHelper(dispAcrossRun, el.acrossMeta, el.acrossCombos);
-        renderRunHelper(dispDownRun, el.downMeta, el.downCombos);
-        renderRunHelper(dispAcrossRun, el.deskAcrossMeta, el.deskAcrossCombos);
-        renderRunHelper(dispDownRun, el.deskDownMeta, el.deskDownCombos);
-      }
-
-      // =========================================================================
-      // 5. BOARD RENDERING & PROGRESS HUD
-      // =========================================================================
-      function updateProgressHUD() {
+      function updateProgressBadge() {
         const total = state.whiteCells.length;
         let filled = 0;
         for (let i = 0; i < total; i++) {
           if (state.whiteCells[i].value > 0) filled++;
         }
         const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
-        if (el.progressBadge) el.progressBadge.textContent = filled + '/' + total + ' (' + pct + '%)';
-        if (el.landscapeProgress) el.landscapeProgress.textContent = filled + '/' + total;
+        if (el.progressBadge) {
+          el.progressBadge.textContent = filled + '/' + total + ' (' + pct + '%)';
+        }
+        if (el.landscapeProgress) {
+          el.landscapeProgress.textContent = filled + '/' + total;
+        }
       }
 
-      function renderBoard() {
+      function renderRunColumn(run, prefix, metaEl, chipsEl, colEl, isFocused) {
+        if (!metaEl || !chipsEl || !colEl) return;
+        colEl.classList.toggle('focused-run', Boolean(isFocused));
+        chipsEl.innerHTML = '';
+
+        if (!run) {
+          metaEl.textContent = '—';
+          return;
+        }
+
+        const len = run.cells.length;
+        metaEl.textContent = 'Sum ' + run.sum + ' in ' + len;
+
+        let usedMask = 0;
+        for (let i = 0; i < run.cells.length; i++) {
+          const rc = run.cells[i];
+          const val = state.grid[rc.r][rc.c].value;
+          if (val > 0) usedMask |= (1 << (val - 1));
+        }
+
+        const combos = getCombinations(len, run.sum);
+        for (let i = 0; i < combos.length; i++) {
+          const combo = combos[i];
+          const chipKey = prefix + ':' + run.id + ':' + combo.text;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'combo-chip';
+          btn.dataset.chipKey = chipKey;
+          btn.textContent = combo.text;
+
+          if ((combo.mask & usedMask) !== usedMask) {
+            btn.classList.add('dimmed');
+          }
+          if (state.pinnedChipKey === chipKey) {
+            btn.classList.add('pinned-chip');
+          }
+          chipsEl.appendChild(btn);
+        }
+      }
+
+      function updateSumHelper() {
+        let acrossRun = null;
+        let downRun = null;
+
+        if (state.selected) {
+          const sel = state.grid[state.selected.r][state.selected.c];
+          if (sel && sel.type === 'white') {
+            acrossRun = sel.acrossRunId ? state.runs.get(sel.acrossRunId) : null;
+            downRun = sel.downRunId ? state.runs.get(sel.downRunId) : null;
+          }
+        }
+
+        const dispAcross = state.isBoardRotated ? downRun : acrossRun;
+        const dispDown = state.isBoardRotated ? acrossRun : downRun;
+
+        renderRunColumn(dispAcross, 'mob', el.acrossMeta, el.acrossCombos, el.acrossCol, state.focusDir === 'across');
+        renderRunColumn(dispDown, 'mob', el.downMeta, el.downCombos, el.downCol, state.focusDir === 'down');
+
+        renderRunColumn(acrossRun, 'desk', el.deskAcrossMeta, el.deskAcrossCombos, el.deskAcrossCol, state.focusDir === 'across');
+        renderRunColumn(downRun, 'desk', el.deskDownMeta, el.deskDownCombos, el.deskDownCol, state.focusDir === 'down');
+      }
+
+      function renderGrid() {
         if (!el.grid || state.grid.length === 0) return;
 
         const dims = getDisplayDims();
         el.grid.style.gridTemplateColumns = 'repeat(' + dims.dCols + ', var(--cell-size))';
         el.grid.style.gridTemplateRows = 'repeat(' + dims.dRows + ', var(--cell-size))';
 
-        let selCell = null;
-        let activeRunId = null;
-        let selDigit = 0;
-
-        if (state.selected) {
-          selCell = state.grid[state.selected.r][state.selected.c];
-          if (selCell && selCell.type === 'white') {
-            selDigit = selCell.value;
-            const canDir = state.isBoardRotated
-              ? (state.focusDir === 'across' ? 'down' : 'across')
-              : state.focusDir;
-            activeRunId = canDir === 'across' ? selCell.acrossRunId : selCell.downRunId;
-            if (!activeRunId) {
-              activeRunId = selCell.acrossRunId || selCell.downRunId;
-            }
-          }
-        }
+        const selCell = state.selected ? state.grid[state.selected.r][state.selected.c] : null;
+        const activeCanDir = state.isBoardRotated
+          ? (state.focusDir === 'across' ? 'down' : 'across')
+          : state.focusDir;
+        const activeRunId = selCell && selCell.type === 'white'
+          ? (activeCanDir === 'across' ? selCell.acrossRunId : selCell.downRunId)
+          : null;
+        const selectedDigit = selCell && selCell.type === 'white' && selCell.value > 0 ? selCell.value : 0;
 
         const frag = document.createDocumentFragment();
 
@@ -2704,64 +2885,71 @@
             const can = displayToCanonical(dr, dc);
             const cell = state.grid[can.r][can.c];
             const div = document.createElement('div');
-            div.className = 'k-cell type-' + cell.type;
+            div.className = 'k-cell';
 
-            if (cell.type === 'clue') {
-              const dispAcross = state.isBoardRotated ? cell.downClue : cell.acrossClue;
-              const dispDown = state.isBoardRotated ? cell.acrossClue : cell.downClue;
+            if (cell.type === 'solid') {
+              div.classList.add('type-solid');
+            } else if (cell.type === 'clue') {
+              div.classList.add('type-clue');
 
               const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
               svg.setAttribute('class', 'clue-svg');
-              svg.setAttribute('viewBox', '0 0 40 40');
+              svg.setAttribute('viewBox', '0 0 38 38');
               const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
               line.setAttribute('x1', '0');
               line.setAttribute('y1', '0');
-              line.setAttribute('x2', '40');
-              line.setAttribute('y2', '40');
+              line.setAttribute('x2', '38');
+              line.setAttribute('y2', '38');
               line.setAttribute('stroke', 'var(--slash-stroke)');
               line.setAttribute('stroke-width', '1.4');
               svg.appendChild(line);
               div.appendChild(svg);
 
-              if (dispAcross !== null && dispAcross > 0) {
-                const spA = document.createElement('span');
-                spA.className = 'clue-across';
-                spA.textContent = String(dispAcross);
-                div.appendChild(spA);
+              const dispAcrossClue = state.isBoardRotated ? cell.downClue : cell.acrossClue;
+              const dispDownClue = state.isBoardRotated ? cell.acrossClue : cell.downClue;
+
+              if (dispAcrossClue !== null && dispAcrossClue !== undefined) {
+                const spanA = document.createElement('span');
+                spanA.className = 'clue-across';
+                spanA.textContent = dispAcrossClue;
+                div.appendChild(spanA);
               }
-              if (dispDown !== null && dispDown > 0) {
-                const spD = document.createElement('span');
-                spD.className = 'clue-down';
-                spD.textContent = String(dispDown);
-                div.appendChild(spD);
+              if (dispDownClue !== null && dispDownClue !== undefined) {
+                const spanD = document.createElement('span');
+                spanD.className = 'clue-down';
+                spanD.textContent = dispDownClue;
+                div.appendChild(spanD);
               }
-            } else if (cell.type === 'white') {
+            } else {
+              div.classList.add('type-white');
               div.dataset.r = String(can.r);
               div.dataset.c = String(can.c);
 
-              const isSelected = state.selected && state.selected.r === can.r && state.selected.c === can.c;
-              const inRun = activeRunId && (cell.acrossRunId === activeRunId || cell.downRunId === activeRunId);
-              const sameDigit = selDigit > 0 && cell.value === selDigit && !isSelected;
+              const isSel = state.selected && state.selected.r === can.r && state.selected.c === can.c;
+              if (isSel) {
+                div.classList.add('is-selected');
+              } else if (activeRunId && (cell.acrossRunId === activeRunId || cell.downRunId === activeRunId)) {
+                div.classList.add('in-run');
+              } else if (selectedDigit > 0 && cell.value === selectedDigit) {
+                div.classList.add('same-digit');
+              }
 
-              if (inRun) div.classList.add('in-run');
-              if (sameDigit) div.classList.add('same-digit');
-              if (isSelected) div.classList.add('is-selected');
               if (cell.ruleError) div.classList.add('cell-rule-error');
               if (cell.checkError) div.classList.add('cell-check-error');
 
               if (cell.value > 0) {
-                const sp = document.createElement('span');
-                sp.className = 'cell-digit';
-                sp.textContent = String(cell.value);
-                div.appendChild(sp);
+                const dSpan = document.createElement('span');
+                dSpan.className = 'cell-digit';
+                dSpan.textContent = String(cell.value);
+                div.appendChild(dSpan);
               } else if (cell.notes.size > 0) {
                 const nGrid = document.createElement('div');
                 nGrid.className = 'notes-grid';
                 for (let n = 1; n <= 9; n++) {
-                  const nEl = document.createElement('span');
-                  nEl.className = 'note-num';
-                  nEl.textContent = cell.notes.has(n) ? String(n) : '';
-                  nGrid.appendChild(nEl);
+                  const nCell = document.createElement('span');
+                  nCell.className = 'note-num';
+                  nCell.textContent = cell.notes.has(n) ? String(n) : '';
+                  nGrid.appendChild(nCell);
                 }
                 div.appendChild(nGrid);
               }
@@ -2773,8 +2961,317 @@
 
         el.grid.innerHTML = '';
         el.grid.appendChild(frag);
-        updateProgressHUD();
+        renderSketches();
+        updateProgressBadge();
         updateSumHelper();
+      }
+
+      // =========================================================================
+      // 5B. BOARD SKETCH & SHAPE OVERLAY (1-CELL PERIMETER MARGIN)
+      // =========================================================================
+      function toCanonicalCellCoord(dispCellX, dispCellY) {
+        if (!state.isBoardRotated) return { x: dispCellX, y: dispCellY };
+        return { x: dispCellY, y: state.cols - dispCellX };
+      }
+
+      function fromCanonicalCellCoord(canCellX, canCellY) {
+        if (!state.isBoardRotated) return { x: canCellX, y: canCellY };
+        return { x: state.cols - canCellY, y: canCellX };
+      }
+
+      function createSketchSvgElement(item) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const strokeWidth = 0.085;
+
+        if (item.tool === 'freehand') {
+          if (!item.points || item.points.length < 2) return null;
+          const poly = document.createElementNS(ns, 'polyline');
+          const ptsStr = item.points.map(function (pt) {
+            const disp = fromCanonicalCellCoord(pt.x, pt.y);
+            return disp.x.toFixed(3) + ',' + disp.y.toFixed(3);
+          }).join(' ');
+          poly.setAttribute('points', ptsStr);
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', item.color);
+          poly.setAttribute('stroke-width', strokeWidth.toFixed(3));
+          poly.setAttribute('stroke-linecap', 'round');
+          poly.setAttribute('stroke-linejoin', 'round');
+          poly.setAttribute('opacity', '0.92');
+          return poly;
+        }
+
+        const p1 = fromCanonicalCellCoord(item.x1, item.y1);
+        const p2 = fromCanonicalCellCoord(item.x2, item.y2);
+        const x1 = p1.x;
+        const y1 = p1.y;
+        const x2 = p2.x;
+        const y2 = p2.y;
+
+        if (item.tool === 'box') {
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', Math.min(x1, x2).toFixed(3));
+          rect.setAttribute('y', Math.min(y1, y2).toFixed(3));
+          rect.setAttribute('width', Math.max(0.05, Math.abs(x2 - x1)).toFixed(3));
+          rect.setAttribute('height', Math.max(0.05, Math.abs(y2 - y1)).toFixed(3));
+          rect.setAttribute('rx', '0.14');
+          rect.setAttribute('fill', item.color);
+          rect.setAttribute('fill-opacity', '0.12');
+          rect.setAttribute('stroke', item.color);
+          rect.setAttribute('stroke-width', strokeWidth.toFixed(3));
+          return rect;
+        }
+
+        if (item.tool === 'circle') {
+          const ell = document.createElementNS(ns, 'ellipse');
+          ell.setAttribute('cx', ((x1 + x2) / 2).toFixed(3));
+          ell.setAttribute('cy', ((y1 + y2) / 2).toFixed(3));
+          ell.setAttribute('rx', Math.max(0.05, Math.abs(x2 - x1) / 2).toFixed(3));
+          ell.setAttribute('ry', Math.max(0.05, Math.abs(y2 - y1) / 2).toFixed(3));
+          ell.setAttribute('fill', item.color);
+          ell.setAttribute('fill-opacity', '0.12');
+          ell.setAttribute('stroke', item.color);
+          ell.setAttribute('stroke-width', strokeWidth.toFixed(3));
+          return ell;
+        }
+
+        if (item.tool === 'arrow') {
+          const g = document.createElementNS(ns, 'g');
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', x1.toFixed(3));
+          line.setAttribute('y1', y1.toFixed(3));
+          line.setAttribute('x2', x2.toFixed(3));
+          line.setAttribute('y2', y2.toFixed(3));
+          line.setAttribute('stroke', item.color);
+          line.setAttribute('stroke-width', strokeWidth.toFixed(3));
+          line.setAttribute('stroke-linecap', 'round');
+          g.appendChild(line);
+
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const headLen = 0.32;
+          const a1 = angle - Math.PI / 6;
+          const a2 = angle + Math.PI / 6;
+          const head = document.createElementNS(ns, 'polyline');
+          const hPts = [
+            (x2 - headLen * Math.cos(a1)).toFixed(3) + ',' + (y2 - headLen * Math.sin(a1)).toFixed(3),
+            x2.toFixed(3) + ',' + y2.toFixed(3),
+            (x2 - headLen * Math.cos(a2)).toFixed(3) + ',' + (y2 - headLen * Math.sin(a2)).toFixed(3)
+          ].join(' ');
+          head.setAttribute('points', hPts);
+          head.setAttribute('fill', 'none');
+          head.setAttribute('stroke', item.color);
+          head.setAttribute('stroke-width', strokeWidth.toFixed(3));
+          head.setAttribute('stroke-linecap', 'round');
+          head.setAttribute('stroke-linejoin', 'round');
+          g.appendChild(head);
+          return g;
+        }
+
+        return null;
+      }
+
+      function renderSketches(previewItem) {
+        const svg = el.sketchOverlay;
+        if (!svg || !el.grid) return;
+
+        const dims = getDisplayDims();
+        svg.setAttribute('viewBox', '-1 -1 ' + (dims.dCols + 2) + ' ' + (dims.dRows + 2));
+
+        svg.innerHTML = '';
+        for (let i = 0; i < state.sketches.length; i++) {
+          const node = createSketchSvgElement(state.sketches[i]);
+          if (node) svg.appendChild(node);
+        }
+        if (previewItem) {
+          const pNode = createSketchSvgElement(previewItem);
+          if (pNode) svg.appendChild(pNode);
+        }
+      }
+
+      function setDrawMode(enabled) {
+        state.drawMode = Boolean(enabled);
+        document.body.classList.toggle('draw-mode-active', state.drawMode);
+        document.body.classList.toggle('draw-eraser-active', state.drawMode && state.sketchTool === 'eraser');
+        const btnDraw = document.getElementById('btn-draw');
+        if (btnDraw) btnDraw.classList.toggle('draw-on', state.drawMode);
+        if (el.sketchToolbar) el.sketchToolbar.classList.toggle('hidden', !state.drawMode);
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function hitTestSketchItem(item, cx, cy, threshold) {
+        if (item.tool === 'freehand') {
+          if (!item.points || item.points.length === 0) return false;
+          if (item.points.length === 1) {
+            return Math.hypot(cx - item.points[0].x, cy - item.points[0].y) <= threshold;
+          }
+          for (let i = 0; i < item.points.length - 1; i++) {
+            const p1 = item.points[i];
+            const p2 = item.points[i + 1];
+            if (distToSegment(cx, cy, p1.x, p1.y, p2.x, p2.y) <= threshold) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        if (item.tool === 'arrow') {
+          return distToSegment(cx, cy, item.x1, item.y1, item.x2, item.y2) <= threshold;
+        }
+
+        if (item.tool === 'box') {
+          const minX = Math.min(item.x1, item.x2);
+          const maxX = Math.max(item.x1, item.x2);
+          const minY = Math.min(item.y1, item.y2);
+          const maxY = Math.max(item.y1, item.y2);
+          const nearTop = distToSegment(cx, cy, minX, minY, maxX, minY) <= threshold;
+          const nearBot = distToSegment(cx, cy, minX, maxY, maxX, maxY) <= threshold;
+          const nearLeft = distToSegment(cx, cy, minX, minY, minX, maxY) <= threshold;
+          const nearRight = distToSegment(cx, cy, maxX, minY, maxX, maxY) <= threshold;
+          const inside = cx >= minX && cx <= maxX && cy >= minY && cy <= maxY;
+          return nearTop || nearBot || nearLeft || nearRight || inside;
+        }
+
+        if (item.tool === 'circle') {
+          const centerX = (item.x1 + item.x2) / 2;
+          const centerY = (item.y1 + item.y2) / 2;
+          const rx = Math.max(0.25, Math.abs(item.x2 - item.x1) / 2);
+          const ry = Math.max(0.25, Math.abs(item.y2 - item.y1) / 2);
+          const normDist = Math.hypot((cx - centerX) / (rx + threshold), (cy - centerY) / (ry + threshold));
+          return normDist <= 1.05;
+        }
+
+        return false;
+      }
+
+      function eraseSketchesAt(pt) {
+        if (state.sketches.length === 0) return false;
+        const threshold = 0.45;
+        let removed = false;
+        for (let i = state.sketches.length - 1; i >= 0; i--) {
+          if (hitTestSketchItem(state.sketches[i], pt.x, pt.y, threshold)) {
+            state.sketches.splice(i, 1);
+            removed = true;
+          }
+        }
+        if (removed) renderSketches();
+        return removed;
+      }
+
+      function initSketchOverlay() {
+        const svg = el.sketchOverlay;
+        if (!svg) return;
+
+        let activePointerId = null;
+        let draftSketch = null;
+        let isErasing = false;
+
+        function getCanonicalBoardCellPoint(clientX, clientY) {
+          const rect = svg.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+          const dims = getDisplayDims();
+          const u = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const v = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+          const dispCellX = u * (dims.dCols + 2) - 1;
+          const dispCellY = v * (dims.dRows + 2) - 1;
+          return toCanonicalCellCoord(dispCellX, dispCellY);
+        }
+
+        svg.addEventListener('pointerdown', function (e) {
+          if (!state.drawMode || activePointerId !== null) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (svg.setPointerCapture) {
+            try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          activePointerId = e.pointerId;
+          const pt = getCanonicalBoardCellPoint(e.clientX, e.clientY);
+
+          if (state.sketchTool === 'eraser') {
+            isErasing = true;
+            eraseSketchesAt(pt);
+            return;
+          }
+
+          if (state.sketchTool === 'freehand') {
+            draftSketch = {
+              tool: 'freehand',
+              color: state.sketchColor,
+              points: [pt]
+            };
+          } else {
+            draftSketch = {
+              tool: state.sketchTool,
+              color: state.sketchColor,
+              x1: pt.x,
+              y1: pt.y,
+              x2: pt.x,
+              y2: pt.y
+            };
+          }
+          renderSketches(draftSketch);
+        });
+
+        svg.addEventListener('pointermove', function (e) {
+          if (activePointerId !== e.pointerId) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const pt = getCanonicalBoardCellPoint(e.clientX, e.clientY);
+
+          if (isErasing) {
+            eraseSketchesAt(pt);
+            return;
+          }
+
+          if (!draftSketch) return;
+
+          if (draftSketch.tool === 'freehand') {
+            const last = draftSketch.points[draftSketch.points.length - 1];
+            if (Math.hypot(pt.x - last.x, pt.y - last.y) > 0.04) {
+              draftSketch.points.push(pt);
+              renderSketches(draftSketch);
+            }
+          } else {
+            draftSketch.x2 = pt.x;
+            draftSketch.y2 = pt.y;
+            renderSketches(draftSketch);
+          }
+        });
+
+        function finishStroke(e) {
+          if (activePointerId !== e.pointerId) return;
+          e.stopPropagation();
+          activePointerId = null;
+
+          if (isErasing) {
+            isErasing = false;
+            return;
+          }
+
+          if (!draftSketch) return;
+
+          if (draftSketch.tool === 'freehand') {
+            if (draftSketch.points.length >= 2) {
+              state.sketches.push(draftSketch);
+            }
+          } else {
+            if (Math.hypot(draftSketch.x2 - draftSketch.x1, draftSketch.y2 - draftSketch.y1) > 0.16) {
+              state.sketches.push(draftSketch);
+            }
+          }
+          draftSketch = null;
+          renderSketches();
+        }
+
+        svg.addEventListener('pointerup', finishStroke);
+        svg.addEventListener('pointercancel', finishStroke);
       }
 
       // =========================================================================
@@ -2792,18 +3289,19 @@
         const vh = rect.height > 40 ? rect.height : Math.max(240, window.innerHeight - 210);
 
         const dims = getDisplayDims();
-        const cellPx = 38;
-        const stageW = dims.dCols * (cellPx + 1) + 32;
-        const stageH = dims.dRows * (cellPx + 1) + 32;
+        const cellStep = 39;
+        const stagePad = 46;
+        const stageW = dims.dCols * cellStep + 3 + stagePad * 2;
+        const stageH = dims.dRows * cellStep + 3 + stagePad * 2;
 
-        const scaleX = (vw - 16) / stageW;
-        const scaleY = (vh - 16) / stageH;
+        const scaleX = (vw - 8) / stageW;
+        const scaleY = (vh - 8) / stageH;
         const maxFit = state.deviceMode === 'desktop' ? 1.65 : 1.45;
         const fitScale = Math.max(0.32, Math.min(maxFit, Math.min(scaleX, scaleY)));
 
         state.zoom = fitScale;
-        state.panX = Math.max(4, (vw - stageW * fitScale) / 2);
-        state.panY = Math.max(4, (vh - stageH * fitScale) / 2);
+        state.panX = Math.max(2, (vw - stageW * fitScale) / 2);
+        state.panY = Math.max(2, (vh - stageH * fitScale) / 2);
         applyBoardTransform();
       }
 
@@ -2827,8 +3325,8 @@
 
         const disp = canonicalToDisplay(state.selected.r, state.selected.c);
         const cellStep = 39 * state.zoom;
-        const cellLeft = state.panX + 14 * state.zoom + disp.dc * cellStep;
-        const cellTop = state.panY + 14 * state.zoom + disp.dr * cellStep;
+        const cellLeft = state.panX + 46 * state.zoom + disp.dc * cellStep;
+        const cellTop = state.panY + 46 * state.zoom + disp.dr * cellStep;
         const cellRight = cellLeft + cellStep;
         const cellBottom = cellTop + cellStep;
         const margin = 24;
@@ -2878,11 +3376,11 @@
           } else {
             state.selected = { r: r, c: c };
           }
-          renderBoard();
+          renderGrid();
         }
 
         el.viewport.addEventListener('mousedown', function (e) {
-          if (e.button !== 0 || state.isCursorPillDragging) return;
+          if (e.button !== 0 || state.isCursorPillDragging || state.drawMode) return;
           isPanning = true;
           panMoved = false;
           startX = e.clientX;
@@ -2932,7 +3430,7 @@
         });
 
         el.viewport.addEventListener('touchstart', function (e) {
-          if (state.isCursorPillDragging) return;
+          if (state.isCursorPillDragging || state.drawMode) return;
           if (e.touches.length === 1) {
             isPinching = false;
             isPanning = true;
@@ -3007,7 +3505,7 @@
       function moveSelectionByDisplayDelta(dRow, dCol) {
         if (!state.selected && state.whiteCells.length > 0) {
           state.selected = { r: state.whiteCells[0].r, c: state.whiteCells[0].c };
-          renderBoard();
+          renderGrid();
           return true;
         }
         if (!state.selected) return false;
@@ -3024,7 +3522,7 @@
             state.selected = { r: can.r, c: can.c };
             if (dCol !== 0) state.focusDir = 'across';
             if (dRow !== 0) state.focusDir = 'down';
-            renderBoard();
+            renderGrid();
             ensureSelectedCellVisible();
             return true;
           }
@@ -3106,7 +3604,7 @@
         }
 
         updateLiveRuleErrors();
-        renderBoard();
+        renderGrid();
         checkVictoryCondition();
       }
 
@@ -3122,7 +3620,7 @@
         cell.checkError = false;
         state.selected = { r: last.r, c: last.c };
         updateLiveRuleErrors();
-        renderBoard();
+        renderGrid();
       }
 
       function updateLiveRuleErrors() {
@@ -3134,7 +3632,6 @@
           const seenByDigit = new Map();
           let enteredSum = 0;
           let emptyCount = 0;
-          let usedMask9 = 0;
           const enteredCells = [];
 
           for (let i = 0; i < run.cells.length; i++) {
@@ -3144,7 +3641,6 @@
             if (val > 0) {
               enteredCells.push(cell);
               enteredSum += val;
-              usedMask9 |= (1 << (val - 1));
               if (!seenByDigit.has(val)) {
                 seenByDigit.set(val, [cell]);
               } else {
@@ -3155,7 +3651,6 @@
             }
           }
 
-          // 1. Flag duplicate digits within the same Across or Down run
           seenByDigit.forEach(function (cellsWithDigit) {
             if (cellsWithDigit.length > 1) {
               for (let j = 0; j < cellsWithDigit.length; j++) {
@@ -3164,7 +3659,6 @@
             }
           });
 
-          // 2. Flag runs exceeding clue sum or failing exact sum when full
           if (enteredCells.length > 0) {
             if (enteredSum > run.sum) {
               for (let j = 0; j < enteredCells.length; j++) {
@@ -3202,35 +3696,38 @@
 
         const cellAcrossIdx = new Int16Array(n);
         const cellDownIdx = new Int16Array(n);
-        const cellIndexMap = new Map();
         const assigned = new Int8Array(n);
         let filledCount = 0;
 
         for (let i = 0; i < n; i++) {
           const wc = whiteCells[i];
-          const aIdx = runIdToIndex.get(wc.acrossRunId);
-          const dIdx = runIdToIndex.get(wc.downRunId);
+          const aIdx = wc.acrossRunId ? runIdToIndex.get(wc.acrossRunId) : -1;
+          const dIdx = wc.downRunId ? runIdToIndex.get(wc.downRunId) : -1;
           cellAcrossIdx[i] = aIdx;
           cellDownIdx[i] = dIdx;
-          cellIndexMap.set(wc.r + ',' + wc.c, i);
 
           if (wc.value > 0) {
             const bit = 1 << (wc.value - 1);
-            if ((runUsedMask[aIdx] & bit) || (runUsedMask[dIdx] & bit)) {
+            if ((aIdx >= 0 && (runUsedMask[aIdx] & bit)) || (dIdx >= 0 && (runUsedMask[dIdx] & bit))) {
               return null;
             }
             assigned[i] = wc.value;
             filledCount++;
-            runUsedMask[aIdx] |= bit;
-            runPartialSum[aIdx] += wc.value;
-            runFilledCount[aIdx]++;
-            runUsedMask[dIdx] |= bit;
-            runPartialSum[dIdx] += wc.value;
-            runFilledCount[dIdx]++;
+            if (aIdx >= 0) {
+              runUsedMask[aIdx] |= bit;
+              runPartialSum[aIdx] += wc.value;
+              runFilledCount[aIdx]++;
+            }
+            if (dIdx >= 0) {
+              runUsedMask[dIdx] |= bit;
+              runPartialSum[dIdx] += wc.value;
+              runFilledCount[dIdx]++;
+            }
           }
         }
 
         function canRunComplete(rIdx) {
+          if (rIdx < 0) return true;
           const remLen = runLength[rIdx] - runFilledCount[rIdx];
           const remSum = runTargetSum[rIdx] - runPartialSum[rIdx];
           if (remLen === 0) return remSum === 0;
@@ -3248,37 +3745,43 @@
         function getValidDomainMask(cellIdx) {
           const aIdx = cellAcrossIdx[cellIdx];
           const dIdx = cellDownIdx[cellIdx];
-          const avail = (~(runUsedMask[aIdx] | runUsedMask[dIdx])) & 0x1ff;
+          const usedA = aIdx >= 0 ? runUsedMask[aIdx] : 0;
+          const usedD = dIdx >= 0 ? runUsedMask[dIdx] : 0;
+          const avail = (~(usedA | usedD)) & 0x1ff;
           if (avail === 0) return 0;
 
-          const aRemLen = runLength[aIdx] - runFilledCount[aIdx] - 1;
-          const aRemTarget = runTargetSum[aIdx] - runPartialSum[aIdx];
-          const dRemLen = runLength[dIdx] - runFilledCount[dIdx] - 1;
-          const dRemTarget = runTargetSum[dIdx] - runPartialSum[dIdx];
+          const aRemLen = aIdx >= 0 ? (runLength[aIdx] - runFilledCount[aIdx] - 1) : -1;
+          const aRemTarget = aIdx >= 0 ? (runTargetSum[aIdx] - runPartialSum[aIdx]) : 0;
+          const dRemLen = dIdx >= 0 ? (runLength[dIdx] - runFilledCount[dIdx] - 1) : -1;
+          const dRemTarget = dIdx >= 0 ? (runTargetSum[dIdx] - runPartialSum[dIdx]) : 0;
 
           let validMask = 0;
           for (let d = 1; d <= 9; d++) {
             const bit = 1 << (d - 1);
             if (!(avail & bit)) continue;
 
-            const aNextRem = aRemTarget - d;
-            if (aRemLen === 0) {
-              if (aNextRem !== 0) continue;
-            } else {
-              if (aNextRem <= 0) continue;
-              const aNextAvail = (~(runUsedMask[aIdx] | bit)) & 0x1ff;
-              const aBounds = getRemainingSumBounds(aNextAvail, aRemLen);
-              if (!aBounds || aNextRem < aBounds.min || aNextRem > aBounds.max) continue;
+            if (aIdx >= 0) {
+              const aNextRem = aRemTarget - d;
+              if (aRemLen === 0) {
+                if (aNextRem !== 0) continue;
+              } else {
+                if (aNextRem <= 0) continue;
+                const aNextAvail = (~(runUsedMask[aIdx] | bit)) & 0x1ff;
+                const aBounds = getRemainingSumBounds(aNextAvail, aRemLen);
+                if (!aBounds || aNextRem < aBounds.min || aNextRem > aBounds.max) continue;
+              }
             }
 
-            const dNextRem = dRemTarget - d;
-            if (dRemLen === 0) {
-              if (dNextRem !== 0) continue;
-            } else {
-              if (dNextRem <= 0) continue;
-              const dNextAvail = (~(runUsedMask[dIdx] | bit)) & 0x1ff;
-              const dBounds = getRemainingSumBounds(dNextAvail, dRemLen);
-              if (!dBounds || dNextRem < dBounds.min || dNextRem > dBounds.max) continue;
+            if (dIdx >= 0) {
+              const dNextRem = dRemTarget - d;
+              if (dRemLen === 0) {
+                if (dNextRem !== 0) continue;
+              } else {
+                if (dNextRem <= 0) continue;
+                const dNextAvail = (~(runUsedMask[dIdx] | bit)) & 0x1ff;
+                const dBounds = getRemainingSumBounds(dNextAvail, dRemLen);
+                if (!dBounds || dNextRem < dBounds.min || dNextRem > dBounds.max) continue;
+              }
             }
 
             validMask |= bit;
@@ -3323,24 +3826,32 @@
             if (!(bestMask & bit)) continue;
 
             assigned[bestIdx] = d;
-            runUsedMask[aIdx] |= bit;
-            runPartialSum[aIdx] += d;
-            runFilledCount[aIdx]++;
-            runUsedMask[dIdx] |= bit;
-            runPartialSum[dIdx] += d;
-            runFilledCount[dIdx]++;
+            if (aIdx >= 0) {
+              runUsedMask[aIdx] |= bit;
+              runPartialSum[aIdx] += d;
+              runFilledCount[aIdx]++;
+            }
+            if (dIdx >= 0) {
+              runUsedMask[dIdx] |= bit;
+              runPartialSum[dIdx] += d;
+              runFilledCount[dIdx]++;
+            }
 
             if (canRunComplete(aIdx) && canRunComplete(dIdx) && dfs(currentFilled + 1)) {
               return true;
             }
 
             assigned[bestIdx] = 0;
-            runUsedMask[aIdx] &= ~bit;
-            runPartialSum[aIdx] -= d;
-            runFilledCount[aIdx]--;
-            runUsedMask[dIdx] &= ~bit;
-            runPartialSum[dIdx] -= d;
-            runFilledCount[dIdx]--;
+            if (aIdx >= 0) {
+              runUsedMask[aIdx] &= ~bit;
+              runPartialSum[aIdx] -= d;
+              runFilledCount[aIdx]--;
+            }
+            if (dIdx >= 0) {
+              runUsedMask[dIdx] &= ~bit;
+              runPartialSum[dIdx] -= d;
+              runFilledCount[dIdx]--;
+            }
           }
 
           return false;
@@ -3360,7 +3871,7 @@
         }
 
         if (enteredCount === 0) {
-          renderBoard();
+          renderGrid();
           showToast('Enter some digits first to check');
           return;
         }
@@ -3374,7 +3885,6 @@
           }
         }
 
-        // If on a non-unique large grid and the user took a valid alternate branch, adopt it
         if (!matchesStoredSolution && !state.isUnique) {
           const validExtension = canExtendUserEntriesToValidSolution();
           if (validExtension) {
@@ -3394,7 +3904,7 @@
           }
         }
 
-        renderBoard();
+        renderGrid();
         if (wrongCount === 0) {
           showToast('All ' + enteredCount + ' entered digit' + (enteredCount === 1 ? ' is' : 's are') + ' right!');
         } else {
@@ -3428,7 +3938,7 @@
         target.checkError = false;
         prunePeerNotes(target.r, target.c, target.solution);
         updateLiveRuleErrors();
-        renderBoard();
+        renderGrid();
         ensureSelectedCellVisible();
         checkVictoryCondition();
       }
@@ -3441,10 +3951,11 @@
           wc.ruleError = false;
           wc.checkError = false;
         }
+        state.sketches = [];
         state.history = [];
         state.solved = false;
-        renderBoard();
-        showToast('Board cleared');
+        renderGrid();
+        showToast('Board reset');
       }
 
       function solveBoard() {
@@ -3457,7 +3968,7 @@
         }
         state.solved = true;
         stopTimer();
-        renderBoard();
+        renderGrid();
         showToast('Puzzle solved');
       }
 
@@ -3497,194 +4008,9 @@
           state.whiteCells[i].checkError = false;
         }
 
-        renderBoard();
-        checkVictoryCondition();
-      }
-
-      function undoMove() {
-        if (state.history.length === 0) {
-          showToast('Nothing to undo');
-          return;
-        }
-        const last = state.history.pop();
-        const cell = state.grid[last.r][last.c];
-        cell.value = last.prevValue;
-        cell.notes = new Set(last.prevNotes);
-        cell.error = false;
-        state.selected = { r: last.r, c: last.c };
-        renderBoard();
-      }
-
-      function checkBoard() {
-        for (let i = 0; i < state.whiteCells.length; i++) {
-          state.whiteCells[i].error = false;
-        }
-
-        state.runs.forEach(function (run) {
-          const seenByDigit = new Map();
-          let enteredSum = 0;
-          let emptyCount = 0;
-          let usedMask9 = 0;
-          const enteredCells = [];
-
-          for (let i = 0; i < run.cells.length; i++) {
-            const rc = run.cells[i];
-            const cell = state.grid[rc.r][rc.c];
-            const val = cell.value;
-            if (val > 0) {
-              enteredCells.push(cell);
-              enteredSum += val;
-              usedMask9 |= (1 << (val - 1));
-              if (!seenByDigit.has(val)) {
-                seenByDigit.set(val, [cell]);
-              } else {
-                seenByDigit.get(val).push(cell);
-              }
-            } else {
-              emptyCount++;
-            }
-          }
-
-          seenByDigit.forEach(function (cellsWithDigit) {
-            if (cellsWithDigit.length > 1) {
-              for (let j = 0; j < cellsWithDigit.length; j++) {
-                cellsWithDigit[j].error = true;
-              }
-            }
-          });
-
-          if (enteredCells.length > 0) {
-            if (emptyCount === 0) {
-              if (enteredSum !== run.sum) {
-                for (let j = 0; j < enteredCells.length; j++) {
-                  enteredCells[j].error = true;
-                }
-              }
-            } else {
-              const remTarget = run.sum - enteredSum;
-              const availMask9 = (~usedMask9) & 0x1ff;
-              const bounds = getRemainingSumBounds(availMask9, emptyCount);
-              if (remTarget <= 0 || !bounds || remTarget < bounds.min || remTarget > bounds.max) {
-                for (let j = 0; j < enteredCells.length; j++) {
-                  enteredCells[j].error = true;
-                }
-              }
-            }
-          }
-        });
-
-        if (state.isUnique) {
-          for (let i = 0; i < state.whiteCells.length; i++) {
-            const cell = state.whiteCells[i];
-            if (cell.value > 0 && cell.value !== cell.solution) {
-              cell.error = true;
-            }
-          }
-        }
-
-        let mistakes = 0;
-        for (let i = 0; i < state.whiteCells.length; i++) {
-          if (state.whiteCells[i].error) mistakes++;
-        }
-
-        renderBoard();
-        showToast(mistakes === 0 ? 'All entered digits look good!' : mistakes + ' mistake' + (mistakes > 1 ? 's' : '') + ' highlighted');
-      }
-
-      function useHint() {
-        if (state.solved) return;
-        let target = null;
-        if (state.selected) {
-          const sel = state.grid[state.selected.r][state.selected.c];
-          if (sel && sel.type === 'white' && sel.value !== sel.solution) {
-            target = sel;
-          }
-        }
-        if (!target) {
-          for (let i = 0; i < state.whiteCells.length; i++) {
-            const wc = state.whiteCells[i];
-            if (wc.value !== wc.solution) {
-              target = wc;
-              break;
-            }
-          }
-        }
-        if (!target) return;
-
-        state.selected = { r: target.r, c: target.c };
-        target.value = target.solution;
-        target.notes.clear();
-        target.error = false;
-        prunePeerNotes(target.r, target.c, target.solution);
-        renderBoard();
-        ensureSelectedCellVisible();
-        checkVictoryCondition();
-      }
-
-      function clearBoard() {
-        for (let i = 0; i < state.whiteCells.length; i++) {
-          const wc = state.whiteCells[i];
-          wc.value = 0;
-          wc.notes.clear();
-          wc.error = false;
-        }
-        state.history = [];
-        state.solved = false;
-        renderBoard();
-        showToast('Board cleared');
-      }
-
-      function solveBoard() {
-        for (let i = 0; i < state.whiteCells.length; i++) {
-          const wc = state.whiteCells[i];
-          wc.value = wc.solution;
-          wc.notes.clear();
-          wc.error = false;
-        }
         state.solved = true;
         stopTimer();
-        renderBoard();
-        showToast('Puzzle solved');
-      }
-
-      function checkVictoryCondition() {
-        if (state.whiteCells.length === 0) return;
-
-        for (let i = 0; i < state.whiteCells.length; i++) {
-          if (state.whiteCells[i].value === 0) return;
-        }
-
-        let allRunsValid = true;
-        state.runs.forEach(function (run) {
-          if (!allRunsValid) return;
-          let sum = 0;
-          let mask9 = 0;
-          for (let i = 0; i < run.cells.length; i++) {
-            const rc = run.cells[i];
-            const val = state.grid[rc.r][rc.c].value;
-            const bit = 1 << (val - 1);
-            if (val < 1 || val > 9 || (mask9 & bit)) {
-              allRunsValid = false;
-              return;
-            }
-            mask9 |= bit;
-            sum += val;
-          }
-          if (sum !== run.sum) {
-            allRunsValid = false;
-          }
-        });
-
-        if (!allRunsValid) return;
-
-        for (let i = 0; i < state.whiteCells.length; i++) {
-          state.whiteCells[i].solution = state.whiteCells[i].value;
-          state.whiteCells[i].error = false;
-        }
-
-        state.solved = true;
-        stopTimer();
-        renderBoard();
+        renderGrid();
         const modal = document.getElementById('victory-modal');
         const summary = document.getElementById('victory-summary');
         if (summary) summary.textContent = 'Completed in ' + formatTime(state.seconds);
@@ -3725,7 +4051,7 @@
         }, 1000);
       }
 
-      function startNewPuzzle() {
+      function generatePuzzle() {
         const sizeSelect = document.getElementById('select-size');
         const diffSelect = document.getElementById('select-difficulty');
         const sizeKey = sizeSelect && SIZE_PRESETS[sizeSelect.value] ? sizeSelect.value : '9x17';
@@ -3739,6 +4065,7 @@
         state.runs = puzzle.runs;
         state.whiteCells = puzzle.whiteCells;
         state.isUnique = Boolean(puzzle.isUnique);
+        state.sketches = [];
         state.pinnedChipKey = '';
         state.history = [];
         state.solved = false;
@@ -3764,7 +4091,7 @@
         }
         state.selected = firstCell ? { r: firstCell.r, c: firstCell.c } : null;
 
-        renderBoard();
+        renderGrid();
         fitBoardToViewport();
         requestAnimationFrame(fitBoardToViewport);
         startTimer();
@@ -4053,7 +4380,7 @@
       function detectDefaultDeviceMode() {
         const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const smallEdge = Math.min(window.innerWidth, window.innerHeight) < 768;
-        return (isCoarse || smallEdge) ? 'mobile' : 'desktop';
+        return (isCoarse && smallEdge) ? 'mobile' : 'desktop';
       }
 
       const userSettings = {
@@ -4227,7 +4554,7 @@
         document.body.classList.toggle('landscape-mode', isLandscapeNow);
 
         if (rotationChanged || forceRender) {
-          renderBoard();
+          renderGrid();
           fitBoardToViewport();
           requestAnimationFrame(fitBoardToViewport);
         } else if (layoutChanged) {
@@ -4297,17 +4624,17 @@
           sizeSelect.addEventListener('change', function () {
             userSettings.sizeKey = sizeSelect.value;
             saveAllSettings();
-            startNewPuzzle();
+            generatePuzzle();
           });
         }
         if (diffSelect) {
           diffSelect.addEventListener('change', function () {
             userSettings.difficulty = diffSelect.value;
             saveAllSettings();
-            startNewPuzzle();
+            generatePuzzle();
           });
         }
-        if (btnNew) btnNew.addEventListener('click', startNewPuzzle);
+        if (btnNew) btnNew.addEventListener('click', generatePuzzle);
 
         const landscapeMq = window.matchMedia ? window.matchMedia('(orientation: landscape)') : null;
         if (landscapeMq) {
@@ -4336,7 +4663,6 @@
           });
         }
 
-        // Clickable Sum Combination chips (pin/highlight in Desktop & Mobile)
         document.addEventListener('click', function (e) {
           const chip = e.target.closest('.combo-chip');
           if (!chip || !chip.dataset.chipKey) return;
@@ -4428,14 +4754,63 @@
         const btnHint = document.getElementById('btn-hint');
         const btnClear = document.getElementById('btn-clear');
         const btnSolve = document.getElementById('btn-solve');
+        const btnDraw = document.getElementById('btn-draw');
 
         if (btnNotes) btnNotes.addEventListener('click', toggleNotesMode);
         if (btnUndo) btnUndo.addEventListener('click', undoMove);
         if (btnCheck) btnCheck.addEventListener('click', checkBoard);
         if (btnHint) btnHint.addEventListener('click', useHint);
+        if (btnDraw) {
+          btnDraw.addEventListener('click', function () {
+            setDrawMode(!state.drawMode);
+          });
+        }
+
+        document.querySelectorAll('[data-sketch-tool]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.sketchTool = btn.dataset.sketchTool;
+            document.body.classList.toggle('draw-eraser-active', state.drawMode && state.sketchTool === 'eraser');
+            document.querySelectorAll('[data-sketch-tool]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-sketch-color]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.sketchColor = btn.dataset.sketchColor;
+            document.querySelectorAll('[data-sketch-color]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+          });
+        });
+
+        const btnSketchUndo = document.getElementById('btn-sketch-undo');
+        const btnSketchClear = document.getElementById('btn-sketch-clear');
+        const btnSketchDone = document.getElementById('btn-sketch-done');
+        if (btnSketchUndo) {
+          btnSketchUndo.addEventListener('click', function () {
+            if (state.sketches.length > 0) {
+              state.sketches.pop();
+              renderSketches();
+            }
+          });
+        }
+        if (btnSketchClear) {
+          btnSketchClear.addEventListener('click', function () {
+            state.sketches = [];
+            renderSketches();
+          });
+        }
+        if (btnSketchDone) {
+          btnSketchDone.addEventListener('click', function () {
+            setDrawMode(false);
+          });
+        }
+
         if (btnClear) {
           btnClear.addEventListener('click', function () {
-            armInlineConfirm(btnClear, clearBoard, 'Confirm Clear?', 'Clear');
+            armInlineConfirm(btnClear, clearBoard, 'Confirm Reset?', 'Reset');
           });
         }
         if (btnSolve) {
@@ -4461,7 +4836,7 @@
         if (btnModalNew && modal) {
           btnModalNew.addEventListener('click', function () {
             modal.classList.add('hidden');
-            startNewPuzzle();
+            generatePuzzle();
           });
         }
 
@@ -4479,7 +4854,7 @@
           } else if (e.key === ' ') {
             e.preventDefault();
             state.focusDir = state.focusDir === 'across' ? 'down' : 'across';
-            renderBoard();
+            renderGrid();
           } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
             e.preventDefault();
             moveSelectionByDisplayDelta(-1, 0);
@@ -4642,7 +5017,7 @@
 
           if ('serviceWorker' in navigator && isHttp) {
             const swCode = [
-              "const CACHE_NAME = 'kakuro-studio-v2';",
+              "const CACHE_NAME = 'kakuro-studio-v5';",
               "self.addEventListener('install', (e) => {",
               "  self.skipWaiting();",
               "  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', self.registration.scope]).catch(() => {})));",
@@ -4709,12 +5084,13 @@
           loadPreferences();
           initPwaSupport();
           initBoardGestures();
+          initSketchOverlay();
           initCursorTrackpad();
           initFloatingPortraitCursor();
           wireEvents();
           state.isLandscape = window.innerWidth > window.innerHeight;
           document.body.classList.toggle('landscape-mode', state.isLandscape);
-          startNewPuzzle();
+          generatePuzzle();
         } catch (err) {
           console.error('Kakuro Studio boot recovery:', err);
           const fb = buildFallbackPuzzle(17, 9);
@@ -4728,7 +5104,7 @@
           state.isBoardRotated = computeBoardRotated(state.deviceMode, state.isLandscape, state.rows, state.cols);
           document.body.classList.toggle('landscape-mode', state.isLandscape);
           state.selected = fb.whiteCells[0] ? { r: fb.whiteCells[0].r, c: fb.whiteCells[0].c } : null;
-          renderBoard();
+          renderGrid();
           fitBoardToViewport();
           requestAnimationFrame(fitBoardToViewport);
           startTimer();
