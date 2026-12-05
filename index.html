@@ -472,6 +472,7 @@
     .combo-chip {
       background-color: var(--bg-panel);
       border: 1px solid var(--border-color);
+      color: var(--text-primary);
       border-radius: 5px;
       padding: 2px 6px;
       font-size: 11px;
@@ -481,134 +482,28 @@
       cursor: pointer;
     }
 
+    html.dark .combo-chip {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    html:not(.dark) .combo-chip {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
     .combo-chip:hover {
       border-color: var(--accent);
     }
 
     .combo-chip.dimmed {
-      opacity: 0.32;
+      opacity: 0.36;
       text-decoration: line-through;
     }
 
     .combo-chip.pinned-chip {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    /* =========================================================================
-       5. ISOLATED BOARD VIEWPORT (PAN & ZOOM) & EXPANDED SKETCH OVERLAY
-       ========================================================================= */
-    #board-viewport {
-      flex: 1 1 auto;
-      min-height: 0;
-      min-width: 0;
-      width: 100%;
-      position: relative;
-      overflow: hidden;
-      touch-action: none;
-      background-color: var(--bg-app);
-      cursor: grab;
-    }
-
-    #board-viewport:active {
-      cursor: grabbing;
-    }
-
-    #board-stage {
-      position: absolute;
-      top: 0;
-      left: 0;
-      transform-origin: 0 0;
-      will-change: transform;
-      padding: 46px;
-    }
-
-    #board-transform-wrapper {
-      position: relative;
-      display: inline-block;
-      overflow: visible;
-    }
-
-    #sketch-overlay {
-      position: absolute;
-      top: calc(-1 * (var(--cell-size) + 1px));
-      left: calc(-1 * (var(--cell-size) + 1px));
-      width: calc(100% + 2 * (var(--cell-size) + 1px));
-      height: calc(100% + 2 * (var(--cell-size) + 1px));
-      z-index: 6;
-      pointer-events: none;
-      touch-action: none;
-      overflow: visible;
-      border-radius: 12px;
-      border: 1.5px dashed transparent;
-      transition: border-color 0.16s ease, background-color 0.16s ease;
-    }
-
-    body.draw-mode-active #sketch-overlay {
-      pointer-events: auto;
-      cursor: crosshair;
-      border-color: rgba(96, 165, 250, 0.5);
-      background-color: rgba(59, 130, 246, 0.03);
-    }
-
-    html:not(.dark) body.draw-mode-active #sketch-overlay {
-      border-color: rgba(37, 99, 235, 0.45);
-      background-color: rgba(37, 99, 235, 0.03);
-    }
-
-    body.draw-eraser-active #sketch-overlay {
-      cursor: cell;
-    }
-
-    #sketch-toolbar {
-      position: fixed;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background-color: var(--bg-panel);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 5px 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      z-index: 50;
-      max-width: calc(100vw - 16px);
-      overflow-x: auto;
-    }
-
-    body.mode-mobile.landscape-mode #sketch-toolbar {
-      top: auto;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      left: calc(192px + (100vw - 192px - 164px) / 2);
-      max-width: calc(100vw - 192px - 164px - 16px);
-    }
-
-    body.mode-desktop #sketch-toolbar {
-      top: auto;
-      bottom: 18px;
-      left: calc((100vw - 288px) / 2);
-    }
-
-    .sketch-tool-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 7px;
-      border-radius: 999px;
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sketch-tool-btn.is-active {
       background-color: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
@@ -638,6 +533,101 @@
     }
 
     .dock-btn.draw-on {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       5. BOARD VIEWPORT, STAGE, SKETCH OVERLAY & KAKURO GRID
+       ========================================================================= */
+    #board-viewport {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-app);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #board-viewport:active {
+      cursor: grabbing;
+    }
+
+    #board-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 46px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #board-transform-wrapper {
+      position: relative;
+      display: inline-block;
+      overflow: visible;
+    }
+
+    #sketch-overlay {
+      position: absolute;
+      top: calc(-1 * var(--cell-size) - 1px);
+      left: calc(-1 * var(--cell-size) - 1px);
+      width: calc(100% + 2 * var(--cell-size) + 2px);
+      height: calc(100% + 2 * var(--cell-size) + 2px);
+      pointer-events: none;
+      z-index: 15;
+      overflow: visible;
+      border-radius: 10px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    body.draw-mode-active #sketch-overlay {
+      pointer-events: auto;
+      cursor: crosshair;
+      background-color: rgba(59, 130, 246, 0.04);
+      box-shadow: inset 0 0 0 1.5px dashed rgba(96, 165, 250, 0.45);
+    }
+
+    body.draw-mode-active.draw-eraser-active #sketch-overlay {
+      cursor: cell;
+    }
+
+    #sketch-toolbar {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      z-index: 45;
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+    }
+
+    .sketch-tool-btn {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 26px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sketch-tool-btn.is-active {
       background-color: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
@@ -1456,6 +1446,7 @@
 
     .modal-card {
       background-color: var(--bg-panel);
+      color: var(--text-primary);
       border: 1px solid var(--border-color);
       border-radius: 16px;
       padding: 22px;
@@ -1463,6 +1454,29 @@
       width: 100%;
       text-align: center;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    #toast-msg {
+      position: fixed;
+      bottom: calc(clamp(210px, 31.25dvh, 295px) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    html:not(.dark) #toast-msg {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
     }
 
     #toast-msg {
@@ -1833,78 +1847,70 @@
       'use strict';
 
       // =========================================================================
-      // 1. COMBINATORICS LOOKUP TABLES & BITMASK HELPERS
+      // 1. BITMASK TABLES, COMBINATIONS & GLOBAL APPLICATION STATE
       // =========================================================================
-      const COMBO_TABLE = new Map();
       const POPCOUNT_512 = new Uint8Array(512);
-      for (let m = 1; m < 512; m++) {
-        POPCOUNT_512[m] = POPCOUNT_512[m >> 1] + (m & 1);
-      }
-
-      function initCombinationTable() {
-        const combos = [];
-        function backtrack(startDigit, chosen, sum) {
-          if (chosen.length >= 2) {
-            combos.push({
-              len: chosen.length,
-              sum: sum,
-              digits: chosen.slice(),
-              text: chosen.join(''),
-              mask: chosen.reduce(function (acc, d) { return acc | (1 << (d - 1)); }, 0)
-            });
-          }
-          if (chosen.length === 9) return;
-          for (let d = startDigit; d <= 9; d++) {
-            chosen.push(d);
-            backtrack(d + 1, chosen, sum + d);
-            chosen.pop();
-          }
+      for (let m = 0; m < 512; m++) {
+        let count = 0;
+        let x = m;
+        while (x > 0) {
+          count += x & 1;
+          x >>= 1;
         }
-        backtrack(1, [], 0);
-        for (let i = 0; i < combos.length; i++) {
-          const item = combos[i];
-          const key = item.len + ':' + item.sum;
-          if (!COMBO_TABLE.has(key)) COMBO_TABLE.set(key, []);
-          COMBO_TABLE.get(key).push(item);
-        }
-      }
-      initCombinationTable();
-
-      function getCombinations(len, sum) {
-        return COMBO_TABLE.get(len + ':' + sum) || [];
+        POPCOUNT_512[m] = count;
       }
 
       function getRemainingSumBounds(availMask, count) {
-        if (count === 0) return { min: 0, max: 0 };
+        if (count <= 0) return { min: 0, max: 0 };
         if (POPCOUNT_512[availMask] < count) return null;
-
         let minSum = 0;
-        let rem = count;
-        for (let d = 1; d <= 9 && rem > 0; d++) {
+        let taken = 0;
+        for (let d = 1; d <= 9 && taken < count; d++) {
           if (availMask & (1 << (d - 1))) {
             minSum += d;
-            rem--;
+            taken++;
           }
         }
-
         let maxSum = 0;
-        rem = count;
-        for (let d = 9; d >= 1 && rem > 0; d--) {
+        taken = 0;
+        for (let d = 9; d >= 1 && taken < count; d--) {
           if (availMask & (1 << (d - 1))) {
             maxSum += d;
-            rem--;
+            taken++;
           }
         }
         return { min: minSum, max: maxSum };
       }
 
-      // =========================================================================
-      // 2. APPLICATION STATE & DOM REFERENCES
-      // =========================================================================
+      const COMBO_CACHE = new Map();
+      function getCombinations(len, targetSum) {
+        const key = len + ':' + targetSum;
+        if (COMBO_CACHE.has(key)) return COMBO_CACHE.get(key);
+        const results = [];
+        function backtrack(startDigit, chosen, currentSum, mask) {
+          if (chosen.length === len) {
+            if (currentSum === targetSum) {
+              results.push({ text: chosen.join(''), mask: mask });
+            }
+            return;
+          }
+          const rem = len - chosen.length;
+          for (let d = startDigit; d <= 9 - rem + 1; d++) {
+            if (currentSum + d > targetSum) break;
+            chosen.push(d);
+            backtrack(d + 1, chosen, currentSum + d, mask | (1 << (d - 1)));
+            chosen.pop();
+          }
+        }
+        backtrack(1, [], 0, 0);
+        COMBO_CACHE.set(key, results);
+        return results;
+      }
+
       const SIZE_PRESETS = {
-        '9x17':  { rows: 17, cols: 9 },
+        '9x17': { rows: 17, cols: 9 },
         '15x30': { rows: 30, cols: 15 },
-        '17x9':  { rows: 9,  cols: 17 },
+        '17x9': { rows: 9, cols: 17 },
         '30x15': { rows: 15, cols: 30 }
       };
 
@@ -1920,8 +1926,14 @@
         notesMode: false,
         inputMode: 'numpad',
         deviceMode: 'mobile',
+        isLandscape: false,
+        isBoardRotated: false,
         controlsOpen: true,
         helperOpen: false,
+        drawMode: false,
+        sketchTool: 'freehand',
+        sketchColor: '#facc15',
+        sketches: [],
         pinnedChipKey: '',
         history: [],
         solved: false,
@@ -1930,69 +1942,60 @@
         zoom: 1,
         panX: 0,
         panY: 0,
-        isLandscape: false,
-        isBoardRotated: false,
-        isCursorPillDragging: false,
-        drawMode: false,
-        sketchTool: 'freehand',
-        sketchColor: '#facc15',
-        sketches: []
+        isCursorPillDragging: false
       };
 
       const el = {
         viewport: document.getElementById('board-viewport'),
         stage: document.getElementById('board-stage'),
-        wrapper: document.getElementById('board-transform-wrapper'),
         grid: document.getElementById('kakuro-grid'),
         sketchOverlay: document.getElementById('sketch-overlay'),
         sketchToolbar: document.getElementById('sketch-toolbar'),
         progressBadge: document.getElementById('progress-badge'),
-        timerDisplay: document.getElementById('timer-display'),
         landscapeProgress: document.getElementById('landscape-progress'),
+        timerDisplay: document.getElementById('timer-display'),
         landscapeTimer: document.getElementById('landscape-timer'),
         helperBody: document.getElementById('helper-body'),
         helperStatus: document.getElementById('helper-status-label'),
         acrossCol: document.getElementById('across-col'),
-        downCol: document.getElementById('down-col'),
         acrossMeta: document.getElementById('across-meta'),
-        downMeta: document.getElementById('down-meta'),
         acrossCombos: document.getElementById('across-combos'),
+        downCol: document.getElementById('down-col'),
+        downMeta: document.getElementById('down-meta'),
         downCombos: document.getElementById('down-combos'),
         deskAcrossCol: document.getElementById('desk-across-col'),
-        deskDownCol: document.getElementById('desk-down-col'),
         deskAcrossMeta: document.getElementById('desk-across-meta'),
-        deskDownMeta: document.getElementById('desk-down-meta'),
         deskAcrossCombos: document.getElementById('desk-across-combos'),
+        deskDownCol: document.getElementById('desk-down-col'),
+        deskDownMeta: document.getElementById('desk-down-meta'),
         deskDownCombos: document.getElementById('desk-down-combos'),
         numpadGrid: document.getElementById('numpad-grid'),
         keyboardHintBar: document.getElementById('keyboard-hint-bar'),
-        toast: document.getElementById('toast-msg')
+        toastMsg: document.getElementById('toast-msg')
       };
 
-      let toastTimeout = null;
+      let toastTimer = null;
       function showToast(msg) {
-        if (!el.toast) return;
-        el.toast.textContent = msg;
-        el.toast.classList.remove('hidden');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(function () {
-          el.toast.classList.add('hidden');
-        }, 2300);
+        if (!el.toastMsg) return;
+        el.toastMsg.textContent = msg;
+        el.toastMsg.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toastMsg.classList.add('hidden');
+        }, 2200);
       }
 
       // =========================================================================
-      // 3. ORIENTATION & DISPLAY COORDINATE TRANSFORMS
+      // 2. BOARD ROTATION & COORDINATE MAPPING HELPERS
       // =========================================================================
       function computeBoardRotated(deviceMode, isLandscape, rows, cols) {
-        if (deviceMode === 'desktop') return false;
-        return Boolean(isLandscape && rows > cols);
+        return deviceMode === 'mobile' && isLandscape && rows > cols;
       }
 
       function getDisplayDims() {
-        if (!state.isBoardRotated) {
-          return { dRows: state.rows, dCols: state.cols };
-        }
-        return { dRows: state.cols, dCols: state.rows };
+        return state.isBoardRotated
+          ? { dRows: state.cols, dCols: state.rows }
+          : { dRows: state.rows, dCols: state.cols };
       }
 
       function displayToCanonical(dr, dc) {
@@ -2006,7 +2009,7 @@
       }
 
       // =========================================================================
-      // 4. COMPLETE PROCEDURAL KAKURO PUZZLE GENERATOR & UNIQUENESS SOLVER
+      // 4. KAKUROS.COM BOARD ENCODING, ORGANIC TEMPLATES & UNIQUENESS SOLVER
       // =========================================================================
       function randInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -2022,206 +2025,312 @@
         return arr;
       }
 
-      /**
-       * Creates a 180-degree rotationally symmetric grid mask where:
-       *   mask[r][c] === true  => black/solid/clue cell
-       *   mask[r][c] === false => white playable cell
-       * Row 0 and Col 0 are always black borders to anchor Down and Across clues.
-       * Every white cell belongs to at least one horizontal run >= 2 OR vertical run >= 2,
-       * no run exceeds 9 cells, and all white cells form a single connected component via BFS.
-       */
-      function buildSymmetricMask(rows, cols, difficulty) {
-        const diffDensity = {
-          easy: 0.56,
-          medium: 0.62,
-          hard: 0.67,
-          expert: 0.71
-        };
-        const targetRatio = diffDensity[difficulty] || 0.64;
+      // Kakuros.com integer cell helpers:
+      //   -1    => solid blank block (no slash)
+      //   0     => empty playable white cell
+      //   1..9  => solved digit
+      //   > 9   => clue block: Math.floor(val / 1000) = Across sum, Math.floor(val / 10) % 100 = Down sum
+      function encodeKakurosCell(acrossSum, downSum) {
+        return (acrossSum || 0) * 1000 + (downSum || 0) * 10;
+      }
 
-        for (let attempt = 0; attempt < 30; attempt++) {
-          const mask = Array.from({ length: rows }, function () {
-            const row = new Array(cols);
-            row.fill(true);
-            return row;
-          });
+      function getKakurosVert(cellVal) {
+        return cellVal > 9 ? (Math.floor(cellVal / 10) % 100) : 0;
+      }
 
-          const totalInner = (rows - 1) * (cols - 1);
-          const targetWhite = Math.floor(totalInner * targetRatio);
-          let whiteCount = 0;
+      function getKakurosHoriz(cellVal) {
+        return cellVal > 9 ? Math.floor(cellVal / 1000) : 0;
+      }
 
-          for (let step = 0; step < totalInner * 4 && whiteCount < targetWhite; step++) {
-            const isHoriz = Math.random() < 0.5;
-            const maxLen = difficulty === 'easy' ? 4 : (difficulty === 'medium' ? 6 : 8);
-            const runLen = randInt(2, Math.min(maxLen, isHoriz ? cols - 1 : rows - 1));
+      // Authentic kakuros.com 15x30 boardSol (15 rows x 30 cols)
+      const KAKUROS_15X30_SOL = [
+        [-1,-1,-1,-1,-1,-1,-1,100,230,-1,-1,-1,-1,100,240,-1,-1,-1,-1,-1,70,40,-1,-1,160,100,350,-1,-1,-1],
+        [-1,-1,300,40,-1,-1,8000,2,6,-1,-1,-1,10060,1,9,160,-1,-1,-1,7300,4,3,100,18240,9,3,6,-1,-1,-1],
+        [-1,8000,7,1,30,-1,10000,1,9,160,-1,19000,1,2,7,9,160,40,39000,8,2,1,3,9,7,4,5,-1,-1,-1],
+        [-1,12040,8,3,1,280,21030,4,8,9,60,30150,2,3,8,7,9,1,7040,6,1,10200,2,8,11000,2,9,-1,-1,-1],
+        [9000,3,6,11040,2,5,1,3,21000,7,2,5,3,4,40,20220,7,3,1,9,11080,3,1,7,8000,1,7,60,-1,-1],
+        [13000,1,9,3,10160,8,2,240,30,7000,3,4,-1,5000,3,2,170,24040,3,7,1,9,4,-1,-1,11000,8,3,40,170],
+        [-1,-1,17000,1,7,9,8040,7,1,3000,1,2,160,16000,1,4,8,3,40,11340,3,8,-1,110,170,-1,13000,1,3,9],
+        [-1,160,30,26060,9,6,1,8,2,-1,10070,1,9,160,32170,7,9,1,3,8,4,-1,9030,1,8,290,11030,2,1,8],
+        [11000,7,1,3,-1,12000,3,9,-1,30060,2,3,7,9,8,1,170,10000,1,9,70,25000,2,8,9,5,1,160,-1,-1],
+        [12000,9,2,1,260,-1,-1,-1,4300,3,1,290,27040,7,9,3,8,-1,6000,4,2,3000,1,2,19040,8,2,9,290,40],
+        [-1,-1,10000,2,8,100,-1,19070,7,2,4,5,1,160,14030,5,9,300,8060,7,1,170,-1,8290,1,7,16040,7,8,1],
+        [-1,-1,-1,12000,9,3,12000,2,9,1,21060,9,3,7,2,170,28070,9,1,6,4,8,20230,7,3,9,1,10170,7,3],
+        [-1,-1,-1,4000,3,1,9160,1,8,9170,2,7,32000,9,1,8,4,7,3,-1,23000,9,6,8,-1,17000,3,9,5,-1],
+        [-1,-1,-1,44000,5,2,7,4,6,9,3,8,-1,-1,20000,9,1,8,2,-1,-1,17000,8,9,-1,-1,17000,8,9,-1],
+        [-1,-1,-1,14000,1,4,9,-1,9000,8,1,-1,-1,-1,-1,8000,2,6,-1,-1,-1,14000,9,5,-1,-1,-1,-1,-1,-1]
+      ];
 
-            if (isHoriz) {
-              const r = randInt(1, rows - 1);
-              const cStart = randInt(1, cols - runLen);
-              for (let k = 0; k < runLen; k++) {
-                const c = cStart + k;
-                const sr = rows - r;
-                const sc = cols - c;
-                if (mask[r][c] === true) { mask[r][c] = false; whiteCount++; }
-                if (sr >= 1 && sr < rows && sc >= 1 && sc < cols && mask[sr][sc] === true) {
-                  mask[sr][sc] = false;
-                  whiteCount++;
-                }
-              }
-            } else {
-              const c = randInt(1, cols - 1);
-              const rStart = randInt(1, rows - runLen);
-              for (let k = 0; k < runLen; k++) {
-                const r = rStart + k;
-                const sr = rows - r;
-                const sc = cols - c;
-                if (mask[r][c] === true) { mask[r][c] = false; whiteCount++; }
-                if (sr >= 1 && sr < rows && sc >= 1 && sc < cols && mask[sr][sc] === true) {
-                  mask[sr][sc] = false;
-                  whiteCount++;
-                }
-              }
-            }
-          }
+      // Curated authentic 9x17 stepped-perimeter kakuros.com-style layout templates
+      // ('#' = black/clue cell, '.' = playable white cell; every white cell has Across>=2 & Down>=2)
+      const ORGANIC_9X17_TEMPLATES = [
+        [
+          '#########',
+          '###..##..',
+          '##...#...',
+          '#.###....',
+          '#...##...',
+          '#....#...',
+          '##...#...',
+          '###.....#',
+          '#....###.',
+          '#.###....',
+          '#.....###',
+          '#...#...#',
+          '#...#....',
+          '#...##...',
+          '#....###.',
+          '#...#...#',
+          '###..##..'
+        ],
+        [
+          '#########',
+          '##..###..',
+          '#...##...',
+          '#....#...',
+          '#...##...',
+          '##...#...',
+          '###....##',
+          '#....#...',
+          '#...###..',
+          '#..###...',
+          '#...#....',
+          '##....###',
+          '#...#...#',
+          '#...##...',
+          '#...#....',
+          '#...##...',
+          '##..###..'
+        ],
+        [
+          '#########',
+          '####..##.',
+          '##....#..',
+          '#...#....',
+          '#...##...',
+          '#..###...',
+          '#...#....',
+          '##....###',
+          '#...#...#',
+          '#...#...#',
+          '###....##',
+          '#....#...',
+          '#...###..',
+          '#...##...',
+          '#....#...',
+          '#..#....#',
+          '##..#####'
+        ]
+      ];
 
-          let changed = true;
-          let guard = 0;
-          while (changed && guard++ < 25) {
-            changed = false;
-
-            // Break horizontal runs longer than 9 cells
-            for (let r = 1; r < rows; r++) {
-              let runStart = -1;
-              for (let c = 1; c <= cols; c++) {
-                if (c < cols && mask[r][c] === false) {
-                  if (runStart === -1) runStart = c;
-                } else {
-                  if (runStart !== -1 && (c - runStart) > 9) {
-                    const splitC = runStart + randInt(3, 6);
-                    mask[r][splitC] = true;
-                    const sr = rows - r;
-                    const sc = cols - splitC;
-                    if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) mask[sr][sc] = true;
-                    changed = true;
-                  }
-                  runStart = -1;
-                }
-              }
-            }
-
-            // Break vertical runs longer than 9 cells
-            for (let c = 1; c < cols; c++) {
-              let runStart = -1;
-              for (let r = 1; r <= rows; r++) {
-                if (r < rows && mask[r][c] === false) {
-                  if (runStart === -1) runStart = r;
-                } else {
-                  if (runStart !== -1 && (r - runStart) > 9) {
-                    const splitR = runStart + randInt(3, 6);
-                    mask[splitR][c] = true;
-                    const sr = rows - splitR;
-                    const sc = cols - c;
-                    if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) mask[sr][sc] = true;
-                    changed = true;
-                  }
-                  runStart = -1;
-                }
-              }
-            }
-
-            // Eliminate isolated 1x1 white cells (must belong to at least one run >= 2)
-            for (let r = 1; r < rows; r++) {
-              for (let c = 1; c < cols; c++) {
-                if (mask[r][c] === true) continue;
-                const hasH = (c > 1 && mask[r][c - 1] === false) || (c + 1 < cols && mask[r][c + 1] === false);
-                const hasV = (r > 1 && mask[r - 1][c] === false) || (r + 1 < rows && mask[r + 1][c] === false);
-                if (!hasH && !hasV) {
-                  mask[r][c] = true;
-                  const sr = rows - r;
-                  const sc = cols - c;
-                  if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) mask[sr][sc] = true;
-                  changed = true;
-                }
-              }
-            }
-          }
-
-          // Extract largest single connected component of white cells via BFS
-          const visited = Array.from({ length: rows }, function () { return new Uint8Array(cols); });
-          let bestComp = [];
-          for (let r = 1; r < rows; r++) {
-            for (let c = 1; c < cols; c++) {
-              if (mask[r][c] === false && !visited[r][c]) {
-                const comp = [];
-                const queue = [{ r: r, c: c }];
-                visited[r][c] = 1;
-                while (queue.length > 0) {
-                  const cur = queue.shift();
-                  comp.push(cur);
-                  const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-                  for (let d = 0; d < 4; d++) {
-                    const nr = cur.r + dirs[d][0];
-                    const nc = cur.c + dirs[d][1];
-                    if (nr >= 1 && nr < rows && nc >= 1 && nc < cols && mask[nr][nc] === false && !visited[nr][nc]) {
-                      visited[nr][nc] = 1;
-                      queue.push({ r: nr, c: nc });
-                    }
-                  }
-                }
-                if (comp.length > bestComp.length) bestComp = comp;
-              }
-            }
-          }
-
-          if (bestComp.length >= Math.max(12, Math.floor(totalInner * 0.28))) {
-            const cleanMask = Array.from({ length: rows }, function () {
-              const row = new Array(cols);
-              row.fill(true);
-              return row;
-            });
-            for (let i = 0; i < bestComp.length; i++) {
-              cleanMask[bestComp[i].r][bestComp[i].c] = false;
-            }
-            // Final verification that no 1-cell stub remains after component isolation
-            let stubPruned = true;
-            while (stubPruned) {
-              stubPruned = false;
-              for (let r = 1; r < rows; r++) {
-                for (let c = 1; c < cols; c++) {
-                  if (cleanMask[r][c] === true) continue;
-                  const hasH = (c > 1 && cleanMask[r][c - 1] === false) || (c + 1 < cols && cleanMask[r][c + 1] === false);
-                  const hasV = (r > 1 && cleanMask[r - 1][c] === false) || (r + 1 < rows && cleanMask[r + 1][c] === false);
-                  if (!hasH && !hasV) {
-                    cleanMask[r][c] = true;
-                    stubPruned = true;
-                  }
-                }
-              }
-            }
-            return cleanMask;
+      function transposeMatrix(mat) {
+        const R = mat.length;
+        const C = mat[0].length;
+        const out = Array.from({ length: C }, function () { return new Array(R); });
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            out[c][r] = mat[r][c];
           }
         }
+        return out;
+      }
 
-        // Guaranteed connected fallback mask
-        const fbMask = Array.from({ length: rows }, function () {
+      /**
+       * Iteratively prunes any white cell whose horizontal OR vertical run length is < 2,
+       * and splits any run > 9, guaranteeing every white cell belongs to both a valid
+       * Across run (2..9) and a valid Down run (2..9).
+       */
+      function enforceBidirectionalRuns(mask, rows, cols) {
+        let changed = true;
+        let guard = 0;
+        while (changed && guard < 40) {
+          changed = false;
+          guard++;
+
+          for (let r = 1; r < rows; r++) {
+            let c = 1;
+            while (c < cols) {
+              if (mask[r][c] === false) {
+                const start = c;
+                while (c < cols && mask[r][c] === false) c++;
+                const len = c - start;
+                if (len < 2) {
+                  for (let k = start; k < c; k++) {
+                    mask[r][k] = true;
+                    changed = true;
+                  }
+                } else if (len > 9) {
+                  const splitC = start + Math.floor(len / 2);
+                  mask[r][splitC] = true;
+                  changed = true;
+                }
+              } else {
+                c++;
+              }
+            }
+          }
+
+          for (let c = 1; c < cols; c++) {
+            let r = 1;
+            while (r < rows) {
+              if (mask[r][c] === false) {
+                const start = r;
+                while (r < rows && mask[r][c] === false) r++;
+                const len = r - start;
+                if (len < 2) {
+                  for (let k = start; k < r; k++) {
+                    mask[k][c] = true;
+                    changed = true;
+                  }
+                } else if (len > 9) {
+                  const splitR = start + Math.floor(len / 2);
+                  mask[splitR][c] = true;
+                  changed = true;
+                }
+              } else {
+                r++;
+              }
+            }
+          }
+        }
+        return mask;
+      }
+
+      /**
+       * Keeps all 4-connected white components of at least 4 cells (preserving multi-sector
+       * kakuros.com layouts without wiping out three-quarters of the board) and enforces
+       * bidirectional runs >= 2.
+       */
+      function cleanValidComponents(mask, rows, cols) {
+        const visited = Array.from({ length: rows }, function () { return new Uint8Array(cols); });
+        const out = Array.from({ length: rows }, function () {
           const row = new Array(cols);
           row.fill(true);
           return row;
         });
+
         for (let r = 1; r < rows; r++) {
           for (let c = 1; c < cols; c++) {
-            if ((r % 4 !== 0) && (c % 4 !== 0)) {
-              fbMask[r][c] = false;
+            if (mask[r][c] === false && !visited[r][c]) {
+              const comp = [];
+              const q = [{ r: r, c: c }];
+              visited[r][c] = 1;
+              while (q.length > 0) {
+                const cur = q.shift();
+                comp.push(cur);
+                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                for (let d = 0; d < 4; d++) {
+                  const nr = cur.r + dirs[d][0];
+                  const nc = cur.c + dirs[d][1];
+                  if (nr >= 1 && nr < rows && nc >= 1 && nc < cols && mask[nr][nc] === false && !visited[nr][nc]) {
+                    visited[nr][nc] = 1;
+                    q.push({ r: nr, c: nc });
+                  }
+                }
+              }
+              if (comp.length >= 4) {
+                for (let i = 0; i < comp.length; i++) {
+                  out[comp[i].r][comp[i].c] = false;
+                }
+              }
             }
           }
         }
-        return fbMask;
+        return enforceBidirectionalRuns(out, rows, cols);
+      }
+
+      function hasFullBoardCoverage(mask, rows, cols) {
+        const interiorTotal = (rows - 1) * (cols - 1);
+        let whiteCnt = 0;
+        let q1 = 0, q2 = 0, q3 = 0, q4 = 0;
+        const midR = Math.floor(rows / 2);
+        const midC = Math.floor(cols / 2);
+
+        for (let r = 1; r < rows; r++) {
+          for (let c = 1; c < cols; c++) {
+            if (mask[r][c] === false) {
+              whiteCnt++;
+              if (r <= midR && c <= midC) q1++;
+              else if (r <= midR && c > midC) q2++;
+              else if (r > midR && c <= midC) q3++;
+              else q4++;
+            }
+          }
+        }
+
+        if (whiteCnt < Math.floor(interiorTotal * 0.48)) return false;
+        const minQuad = Math.max(4, Math.floor(interiorTotal * 0.08));
+        return q1 >= minQuad && q2 >= minQuad && q3 >= minQuad && q4 >= minQuad;
       }
 
       /**
-       * Extracts all acrossRuns (length >= 2) and downRuns (length >= 2),
+       * Extracts an organic stepped-perimeter mask from kakuros.com templates
+       * for any target dimension (9x17, 15x30, 17x9, 30x15), applies random
+       * horizontal/vertical mirror reflections, and optionally injects subtle
+       * symmetric notches only when full four-quadrant coverage is preserved.
+       */
+      function buildSymmetricMask(rows, cols, difficulty) {
+        let baseMask;
+
+        if ((rows === 15 && cols === 30) || (rows === 30 && cols === 15)) {
+          const raw15x30 = KAKUROS_15X30_SOL.map(function (row) {
+            return row.map(function (v) { return !(v >= 1 && v <= 9); });
+          });
+          baseMask = (rows === 15 && cols === 30) ? raw15x30 : transposeMatrix(raw15x30);
+        } else {
+          const tpl = ORGANIC_9X17_TEMPLATES[randInt(0, ORGANIC_9X17_TEMPLATES.length - 1)];
+          const raw17x9 = tpl.map(function (line) {
+            return line.split('').map(function (ch) { return ch !== '.'; });
+          });
+          baseMask = (rows === 17 && cols === 9) ? raw17x9 : transposeMatrix(raw17x9);
+        }
+
+        const flipH = Math.random() < 0.5;
+        const flipV = Math.random() < 0.5;
+        let mask = Array.from({ length: rows }, function () {
+          const row = new Array(cols);
+          row.fill(true);
+          return row;
+        });
+
+        for (let r = 1; r < rows; r++) {
+          for (let c = 1; c < cols; c++) {
+            const srcR = flipV ? (rows - r) : r;
+            const srcC = flipH ? (cols - c) : c;
+            mask[r][c] = baseMask[srcR][srcC];
+          }
+        }
+
+        mask = cleanValidComponents(enforceBidirectionalRuns(mask, rows, cols), rows, cols);
+
+        const extraNotches = difficulty === 'easy' ? 0 : (difficulty === 'medium' ? 1 : 2);
+        for (let n = 0; n < extraNotches; n++) {
+          const rr = randInt(2, rows - 3);
+          const cc = randInt(2, cols - 3);
+          if (mask[rr][cc] === false) {
+            const snapshot = mask.map(function (row) { return row.slice(); });
+            const candidate = mask.map(function (row) { return row.slice(); });
+            candidate[rr][cc] = true;
+            const sr = rows - rr;
+            const sc = cols - cc;
+            if (sr >= 1 && sr < rows && sc >= 1 && sc < cols) candidate[sr][sc] = true;
+
+            const cleaned = cleanValidComponents(enforceBidirectionalRuns(candidate, rows, cols), rows, cols);
+            if (hasFullBoardCoverage(cleaned, rows, cols)) {
+              mask = cleaned;
+            } else {
+              mask = snapshot;
+            }
+          }
+        }
+
+        return mask;
+      }
+
+      /**
+       * Extracts all acrossRuns (length 2..9) and downRuns (length 2..9),
        * assigns acrossRunId and downRunId to each white cell, and verifies
-       * every white cell belongs to at least one valid run.
+       * every white cell belongs to BOTH an Across run AND a Down run.
        */
       function extractStructureFromMask(mask, rows, cols) {
         const grid = Array.from({ length: rows }, function (_, r) {
@@ -2334,7 +2443,7 @@
 
         let valid = whiteCells.length > 0;
         for (let i = 0; i < whiteCells.length; i++) {
-          if (!whiteCells[i].acrossRunId && !whiteCells[i].downRunId) {
+          if (!whiteCells[i].acrossRunId || !whiteCells[i].downRunId) {
             valid = false;
             break;
           }
@@ -2404,7 +2513,7 @@
         }
 
         let steps = 0;
-        const maxSteps = 30000;
+        const maxSteps = 45000;
 
         function backtrack(filledCount) {
           if (++steps > maxSteps) return false;
@@ -2725,27 +2834,59 @@
       }
 
       function buildFallbackPuzzle(rows, cols) {
-        const mask = Array.from({ length: rows }, function () {
-          const row = new Array(cols);
-          row.fill(true);
-          return row;
-        });
-        for (let r = 1; r < rows; r++) {
-          for (let c = 1; c < cols; c++) {
-            if ((r % 3 !== 0) && (c % 3 !== 0)) {
-              mask[r][c] = false;
-            }
-          }
+        // Guaranteed organic kakuros.com-encoded fallback (never repeating 3x3 tiles)
+        let rawSol = KAKUROS_15X30_SOL;
+        if (rows === 30 && cols === 15) {
+          rawSol = transposeMatrix(KAKUROS_15X30_SOL);
+        } else if (rows === 17 && cols === 9) {
+          const mask = buildSymmetricMask(17, 9, 'medium');
+          const structure = extractStructureFromMask(mask, 17, 9);
+          const solution = populateDigitsMRV(structure, 'medium');
+          const clues = computeClueSumsFromSolutions(structure, solution);
+          const isUnique = disambiguatePuzzle(structure, solution, clues);
+          return {
+            grid: structure.grid,
+            runs: structure.runs,
+            whiteCells: structure.whiteCells,
+            isUnique: isUnique
+          };
+        } else if (rows === 9 && cols === 17) {
+          const mask = buildSymmetricMask(9, 17, 'medium');
+          const structure = extractStructureFromMask(mask, 9, 17);
+          const solution = populateDigitsMRV(structure, 'medium');
+          const clues = computeClueSumsFromSolutions(structure, solution);
+          const isUnique = disambiguatePuzzle(structure, solution, clues);
+          return {
+            grid: structure.grid,
+            runs: structure.runs,
+            whiteCells: structure.whiteCells,
+            isUnique: isUnique
+          };
         }
-        const structure = extractStructureFromMask(mask, rows, cols);
-        const solution = populateDigitsMRV(structure, 'easy');
-        const clues = computeClueSumsFromSolutions(structure, solution);
-        const isUnique = disambiguatePuzzle(structure, solution, clues);
+
+        const rCount = rawSol.length;
+        const cCount = rawSol[0].length;
+        const complement = Math.random() < 0.5;
+        const mask = Array.from({ length: rCount }, function (_, r) {
+          return Array.from({ length: cCount }, function (__, c) {
+            return !(rawSol[r][c] >= 1 && rawSol[r][c] <= 9);
+          });
+        });
+        const structure = extractStructureFromMask(mask, rCount, cCount);
+        const solArr = new Int8Array(structure.whiteCells.length);
+        for (let i = 0; i < structure.whiteCells.length; i++) {
+          const wc = structure.whiteCells[i];
+          const origDigit = rawSol[wc.r][wc.c];
+          const d = complement ? (10 - origDigit) : origDigit;
+          wc.solution = d;
+          solArr[i] = d;
+        }
+        computeClueSumsFromSolutions(structure, solArr);
         return {
           grid: structure.grid,
           runs: structure.runs,
           whiteCells: structure.whiteCells,
-          isUnique: isUnique
+          isUnique: true
         };
       }
 
@@ -4422,6 +4563,7 @@
 
       function applyThemeUI(isDark) {
         document.documentElement.classList.toggle('dark', isDark);
+        document.body.classList.toggle('dark-mode', isDark);
         const sun = document.getElementById('theme-icon-sun');
         const moon = document.getElementById('theme-icon-moon');
         const metaTheme = document.getElementById('meta-theme-color');
